@@ -1,0 +1,70 @@
+<nav class="topnav"><div class="wrap"><b>Póker TFG</b><a href="#asesor">Asesor</a><a href="#historial">Historiales</a><a href="#mesa">Simulador de bots</a></div></nav>
+<section class="band adv-band" id="asesor"><div class="wrap">
+  <div class="adv-head">
+    <div><h1>Asesor de manos</h1>
+      <p class="note">Introduce tu mano a mano y recibe una recomendación razonada. El asesor no se conecta a ninguna sala ni lee la pantalla: solo usa lo que escribes aquí.</p></div>
+    <div class="sess" aria-label="Sesión">
+      <label>Sesión / jugador<select id="aSess"></select></label>
+      <button id="aSessNew" title="Nueva sesión">+ Nueva</button>
+      <label>Nombre<input id="aSessName" class="typein" style="min-width:9em"></label>
+      <button id="aSessDel">Borrar</button>
+    </div>
+  </div>
+  <div class="adv">
+    <div class="adv-in">
+      <div class="slots" id="aSlots" aria-label="Cartas seleccionadas"></div>
+      <div class="row tight"><input id="aType" class="typein" placeholder="Escribe rápido: AhKd Ks7d2c" autocomplete="off" spellcheck="false" aria-label="Cartas en texto"><button id="aClear">Nueva mano (Esc)</button></div>
+      <div class="grid" id="aGrid" role="group" aria-label="Elegir cartas"></div>
+      <div class="grp"><span class="lbl">Mesa</span><div class="seg" id="aPlayers"></div></div>
+      <div class="grp"><span class="lbl">Tu posición</span><div class="seg" id="aPos"></div></div>
+      <div class="grp" id="aPreG"><span class="lbl">Antes de ti</span><div class="seg" id="aPre"></div></div>
+      <div class="grp" id="aLineG"><span class="lbl">Preflop fue</span><div class="seg" id="aLine"></div></div>
+      <div class="nums">
+        <label>Ciegas<span class="bl"><input type="number" id="aSB" min="0" step="any"> / <input type="number" id="aBB" min="0" step="any"></span></label>
+        <label>Bote<input type="number" id="aPot" min="0" step="any"></label>
+        <label>A pagar<input type="number" id="aCall" min="0" step="any"></label>
+        <label>Tu stack<input type="number" id="aStack" min="0" step="any"></label>
+      </div>
+      <div class="grp"><span class="lbl">Apuesta rival</span><div class="seg" id="aQuick"></div></div>
+      <div class="grp"><span class="lbl">Rivales en el bote</span><div class="seg" id="aOpp"></div></div>
+      <label class="prof">Tipo de rival<select id="aProf"></select></label>
+    </div>
+    <aside class="adv-out" aria-live="polite">
+      <div class="q">Recomendación</div>
+      <div class="rec" id="aRec">Elige tus dos cartas</div>
+      <div class="figs mini" id="aFigs"></div>
+      <ul class="reasons" id="aWhy"></ul>
+      <div class="row"><button class="pri" id="aSave">Guardar en la sesión</button><span class="note" id="aSaved"></span></div>
+      <h3>Manos guardadas en esta sesión</h3>
+      <ul class="alog" id="aLog"></ul>
+    </aside>
+  </div>
+</div><button id="aBar" type="button" aria-label="Ver la recomendación"><span id="aBarT">Elige tus cartas</span><small id="aBarS"></small></button></section>
+
+<section class="band" id="historial"><div class="wrap">
+  <h2>Analizador de historiales</h2>
+  <p>Pega o sube historiales exportados de la plataforma. Formatos: texto de PokerStars (también Home Games y dinero ficticio) y el registro CSV de PokerNow. Las manos se guardan en la sesión elegida arriba, sin repetir las que ya estaban.</p>
+  <div class="hh-in">
+    <textarea id="hText" rows="6" placeholder="Pega aquí el historial…" spellcheck="false"></textarea>
+    <div class="ctr">
+      <label>Tu nombre en la mesa<input id="hHero" placeholder="Ej.: Alex"></label>
+      <label>Archivos<input type="file" id="hFile" multiple accept=".txt,.csv,.log"></label>
+      <button class="pri" id="hAdd">Importar manos</button>
+      <label class="chk"><input type="checkbox" id="hAll"> Combinar todas las sesiones</label>
+    </div>
+    <p class="note" id="hMsg">Aún no hay manos importadas en esta sesión.</p>
+  </div>
+  <div class="figs" id="hFigs"></div>
+  <h3>Estadísticas por jugador</h3>
+  <div class="scroll"><table id="hStats"></table></div>
+  <p class="note">VPIP: % de manos en que mete dinero voluntariamente preflop. PFR: % en que sube preflop. 3-bet: % de veces que resube cuando tiene ocasión. AF: apuestas y subidas por cada pago después del flop. WTSD: % de flops vistos que llegan a showdown. W$SD: % de showdowns ganados. bb/100: ciegas grandes ganadas cada 100 manos.</p>
+  <div class="two hh-two">
+    <div><h3>Resultado por posición <select id="hWho" aria-label="Jugador"></select></h3><div class="scroll"><table id="hPos"></table></div></div>
+    <div><h3>Posibles errores</h3>
+      <div class="row tight"><label class="inl">Gravedad<select id="hSev"><option value="">Todas</option><option value="alta">Alta</option><option value="media">Media y alta</option></select></label><span class="note" id="hErrN"></span></div>
+      <ul class="errs" id="hErrs"></ul>
+      <p class="note">El asesor revisa cada decisión de las manos con cartas conocidas (las tuyas y las enseñadas en showdown) y marca las que se alejan claramente de su recomendación. Es una guía para repasar, no una verdad absoluta: la equidad usa rangos estimados.</p>
+    </div>
+  </div>
+  <div class="row" style="margin-top:14px"><button id="hExport">Exportar sesión (JSON)</button><label class="filebtn">Importar sesión<input type="file" id="hImport" accept=".json"></label><button id="hClear">Vaciar manos de la sesión</button></div>
+</div></section>

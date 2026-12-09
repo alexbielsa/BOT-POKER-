@@ -1,0 +1,16 @@
+<header class="band felt" id="mesa"><div class="wrap">
+  <h2 style="font-size:clamp(32px,4.4vw,48px)">Simulador: mesa de bots NL Hold'em 6-max</h2>
+  <p class="sub">Tu bot (rojo) juega solo contra cinco bots rivales. Fichas ficticias, ciegas 1/2 y 100 ciegas grandes al empezar cada mano.</p>
+  <div class="stage">
+    <div class="tbl" id="tbl"><div class="oval"></div><div class="mid"><div class="cards board" id="board"></div><div class="pot" id="pot">Bote 0</div></div></div>
+    <aside class="think">
+      <div><div class="q">Estrategia elegida</div><div class="strat" id="strat">Rangos preflop</div></div>
+      <div><div class="q">Lo que piensa tu bot</div><div class="why" id="why">Pulsa «Nueva mano» o deja el modo automático.</div></div>
+      <div class="mine" id="mine"></div>
+      <div class="row"><button class="pri" id="bNew">Nueva mano</button><button id="bAuto">Automático</button>
+        <label style="grid-auto-flow:column;align-items:center;gap:8px">Ritmo <select id="spd"><option value="1100">Lento</option><option value="650" selected>Normal</option><option value="250">Rápido</option></select></label></div>
+      <ul class="log" id="log"></ul>
+    </aside>
+  </div>
+  <div class="rv" id="rivals"></div>
+</div></header>

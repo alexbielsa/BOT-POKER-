@@ -1,0 +1,61 @@
+PokerStars Home Game Hand #200000000001: {Amigos TFG} Hold'em No Limit (10/20) - 2026/12/01 21:00:00 CET
+Table 'Viernes' 6-max (Play Money) Seat #1 is the button
+Seat 1: Alex (2000 in chips)
+Seat 2: Bea (2000 in chips)
+Seat 3: Carlos (2000 in chips)
+Seat 4: Dani (2000 in chips)
+Bea: posts small blind 10
+Carlos: posts big blind 20
+*** HOLE CARDS ***
+Dealt to Alex [Ah Kd]
+Dani: raises 40 to 60
+Alex: raises 120 to 180
+Bea: folds
+Carlos: folds
+Dani: calls 120
+*** FLOP *** [Ks 7d 2c]
+Dani: checks
+Alex: bets 150
+Dani: calls 150
+*** TURN *** [Ks 7d 2c] [9h]
+Dani: checks
+Alex: bets 400
+Dani: folds
+Uncalled bet (400) returned to Alex
+Alex collected 690 from pot
+*** SUMMARY ***
+Total pot 690 | Rake 0
+Board [Ks 7d 2c 9h]
+Seat 1: Alex (button) collected (690)
+
+PokerStars Home Game Hand #200000000002: {Amigos TFG} Hold'em No Limit (10/20) - 2026/12/01 21:02:00 CET
+Table 'Viernes' 6-max (Play Money) Seat #2 is the button
+Seat 1: Alex (2510 in chips)
+Seat 2: Bea (1990 in chips)
+Seat 3: Carlos (1980 in chips)
+Seat 4: Dani (1670 in chips)
+Carlos: posts small blind 10
+Dani: posts big blind 20
+*** HOLE CARDS ***
+Dealt to Alex [7c 2d]
+Alex: raises 40 to 60
+Bea: calls 60
+Carlos: folds
+Dani: folds
+*** FLOP *** [Qs Jh 4d]
+Alex: bets 50
+Bea: raises 150 to 200
+Alex: calls 150
+*** TURN *** [Qs Jh 4d] [3c]
+Alex: checks
+Bea: bets 300
+Alex: calls 300
+*** RIVER *** [Qs Jh 4d 3c] [8s]
+Alex: checks
+Bea: checks
+*** SHOW DOWN ***
+Alex: shows [7c 2d] (high card Queen)
+Bea: shows [Qd Tc] (a pair of Queens)
+Bea collected 1150 from pot
+*** SUMMARY ***
+Total pot 1150 | Rake 0

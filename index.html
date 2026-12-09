@@ -134,10 +134,138 @@ input[type=range]{width:100%;accent-color:var(--red);height:32px}
 .hulog li b{font-weight:600}
 @media(max-width:820px){.hu{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.dealer,.seat{transition:none}}
+.topnav{position:sticky;top:0;z-index:20;background:var(--rail);color:var(--on);padding:0 max(5vw,16px)}
+.topnav .wrap{display:flex;gap:18px;align-items:center;min-height:48px;flex-wrap:wrap}
+.topnav b{font:700 20px "Barlow Condensed";margin-right:auto}
+.topnav a{color:var(--on);text-decoration:none;font-weight:600;padding:10px 0}
+.topnav a:hover{text-decoration:underline}
+.adv-band{background:var(--panel)}
+.adv-head{display:flex;flex-wrap:wrap;gap:14px 28px;justify-content:space-between;align-items:end;margin-bottom:16px}
+.sess{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.adv{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,3vw,36px)}
+.adv-in{display:grid;gap:12px;align-content:start}
+.slots{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.slots .sep{width:14px}
+.slot{width:46px;height:62px;border-radius:7px;border:2px dashed var(--line);display:grid;place-items:center;font:700 20px Barlow;background:var(--bg);color:var(--mute);cursor:pointer;padding:0;min-height:0}
+.slot.f{border:2px solid #b9b2a0;background:linear-gradient(#fffefa,#ece8dc);color:#16181a}
+.slot.f.r{color:#c1272d}
+.slot.nx{border-color:var(--red);border-style:solid}
+.slot small{font-size:11px;font-weight:500;color:var(--mute)}
+.grid{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px}
+.grid button{min-height:38px;padding:0;border-radius:6px;border:1.5px solid var(--line);background:var(--bg);font:700 15px Barlow;color:#16181a;color:light-dark(#16181a,#e8eee9)}
+.grid button.r{color:#c1272d;color:light-dark(#c1272d,#ff7a70)}
+.grid button.used{opacity:.18;cursor:default}
+.grid button:hover:not(.used){border-color:var(--red)}
+.grp{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px;align-items:center}
+.lbl{font-size:14px;font-weight:500;color:var(--mute)}
+.seg{display:flex;flex-wrap:wrap;gap:5px}
+.seg button{min-height:38px;padding:0 11px;font-size:15px;border-width:1.5px;border-color:var(--line)}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.nums input{width:100%}
+.bl{display:flex;gap:4px;align-items:center}.bl input{min-width:0}
+.prof select{width:100%}
+.typein{flex:1;font:16px ui-monospace,Menlo,monospace;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.row.tight{gap:8px}
+.adv-out{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px;align-self:start;position:sticky;top:60px}
+.adv-out .q{font-size:13px;color:var(--mute)}
+.rec{font:700 clamp(30px,4vw,44px)/1.05 "Barlow Condensed";}
+.rec.fold{color:var(--mute)}.rec.raise,.rec.bet,.rec.allin{color:var(--red)}.rec.call,.rec.check{color:light-dark(#137a47,#4fd08e)}
+.figs.mini{margin:0}.figs.mini .fig-n{font-size:26px}
+.reasons{margin:0;padding-left:18px;font-size:15px;display:grid;gap:4px}
+.alog{list-style:none;margin:0;padding:0;font-size:14px;max-height:220px;overflow:auto}
+.alog li{padding:5px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;justify-content:space-between}
+.alog li b{font-weight:600}
+.hh-in textarea{width:100%;font:13px ui-monospace,Menlo,monospace;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+.hh-in input:not([type]),.hh-in input[type=file]{font:16px Barlow;min-height:44px}
+.hh-in input:not([type]){padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.hh-two{margin-top:22px}
+.errs{list-style:none;margin:8px 0;padding:0;max-height:520px;overflow:auto}
+.errs li{border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+.errs .sev{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:99px;margin-right:6px;text-transform:uppercase}
+.errs .sev.alta{background:var(--red);color:#fff}.errs .sev.media{background:#e8a33d;color:#111}.errs .sev.baja{background:var(--line);color:var(--ink)}
+.errs details{font-size:14px;color:var(--mute)}
+.inl{display:flex;gap:8px;align-items:center}
+.filebtn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid currentColor;font:600 16px Barlow;cursor:pointer}
+.filebtn input{display:none}
+@media(max-width:820px){.adv{grid-template-columns:minmax(0,1fr)}.adv-out{position:static}.nums{grid-template-columns:repeat(2,minmax(0,1fr))}.grp{grid-template-columns:minmax(0,1fr)}}
+#aBar{display:none}
+@media(max-width:820px){#aBar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:25;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--rail);color:var(--on);font:700 22px "Barlow Condensed";min-height:52px;border:0;border-radius:0;width:100%}#aBar small{font:500 14px Barlow;color:#bcd5c4}#asesor{padding-bottom:80px}}
+@media(max-width:600px){.topnav b{display:none}.topnav .wrap{justify-content:space-between;gap:10px;min-height:44px}.grid button{min-height:34px;font-size:13px}.slot{width:38px;height:52px;font-size:17px}}
 </style></head>
 <body>
-<header class="band felt"><div class="wrap">
-  <h1>Mesa de bots: NL Hold'em 6-max</h1>
+<nav class="topnav"><div class="wrap"><b>Póker TFG</b><a href="#asesor">Asesor</a><a href="#historial">Historiales</a><a href="#mesa">Simulador de bots</a></div></nav>
+<section class="band adv-band" id="asesor"><div class="wrap">
+  <div class="adv-head">
+    <div><h1>Asesor de manos</h1>
+      <p class="note">Introduce tu mano a mano y recibe una recomendación razonada. El asesor no se conecta a ninguna sala ni lee la pantalla: solo usa lo que escribes aquí.</p></div>
+    <div class="sess" aria-label="Sesión">
+      <label>Sesión / jugador<select id="aSess"></select></label>
+      <button id="aSessNew" title="Nueva sesión">+ Nueva</button>
+      <label>Nombre<input id="aSessName" class="typein" style="min-width:9em"></label>
+      <button id="aSessDel">Borrar</button>
+    </div>
+  </div>
+  <div class="adv">
+    <div class="adv-in">
+      <div class="slots" id="aSlots" aria-label="Cartas seleccionadas"></div>
+      <div class="row tight"><input id="aType" class="typein" placeholder="Escribe rápido: AhKd Ks7d2c" autocomplete="off" spellcheck="false" aria-label="Cartas en texto"><button id="aClear">Nueva mano (Esc)</button></div>
+      <div class="grid" id="aGrid" role="group" aria-label="Elegir cartas"></div>
+      <div class="grp"><span class="lbl">Mesa</span><div class="seg" id="aPlayers"></div></div>
+      <div class="grp"><span class="lbl">Tu posición</span><div class="seg" id="aPos"></div></div>
+      <div class="grp" id="aPreG"><span class="lbl">Antes de ti</span><div class="seg" id="aPre"></div></div>
+      <div class="grp" id="aLineG"><span class="lbl">Preflop fue</span><div class="seg" id="aLine"></div></div>
+      <div class="nums">
+        <label>Ciegas<span class="bl"><input type="number" id="aSB" min="0" step="any"> / <input type="number" id="aBB" min="0" step="any"></span></label>
+        <label>Bote<input type="number" id="aPot" min="0" step="any"></label>
+        <label>A pagar<input type="number" id="aCall" min="0" step="any"></label>
+        <label>Tu stack<input type="number" id="aStack" min="0" step="any"></label>
+      </div>
+      <div class="grp"><span class="lbl">Apuesta rival</span><div class="seg" id="aQuick"></div></div>
+      <div class="grp"><span class="lbl">Rivales en el bote</span><div class="seg" id="aOpp"></div></div>
+      <label class="prof">Tipo de rival<select id="aProf"></select></label>
+    </div>
+    <aside class="adv-out" aria-live="polite">
+      <div class="q">Recomendación</div>
+      <div class="rec" id="aRec">Elige tus dos cartas</div>
+      <div class="figs mini" id="aFigs"></div>
+      <ul class="reasons" id="aWhy"></ul>
+      <div class="row"><button class="pri" id="aSave">Guardar en la sesión</button><span class="note" id="aSaved"></span></div>
+      <h3>Manos guardadas en esta sesión</h3>
+      <ul class="alog" id="aLog"></ul>
+    </aside>
+  </div>
+</div><button id="aBar" type="button" aria-label="Ver la recomendación"><span id="aBarT">Elige tus cartas</span><small id="aBarS"></small></button></section>
+
+<section class="band" id="historial"><div class="wrap">
+  <h2>Analizador de historiales</h2>
+  <p>Pega o sube historiales exportados de la plataforma. Formatos: texto de PokerStars (también Home Games y dinero ficticio) y el registro CSV de PokerNow. Las manos se guardan en la sesión elegida arriba, sin repetir las que ya estaban.</p>
+  <div class="hh-in">
+    <textarea id="hText" rows="6" placeholder="Pega aquí el historial…" spellcheck="false"></textarea>
+    <div class="ctr">
+      <label>Tu nombre en la mesa<input id="hHero" placeholder="Ej.: Alex"></label>
+      <label>Archivos<input type="file" id="hFile" multiple accept=".txt,.csv,.log"></label>
+      <button class="pri" id="hAdd">Importar manos</button>
+      <label class="chk"><input type="checkbox" id="hAll"> Combinar todas las sesiones</label>
+    </div>
+    <p class="note" id="hMsg">Aún no hay manos importadas en esta sesión.</p>
+  </div>
+  <div class="figs" id="hFigs"></div>
+  <h3>Estadísticas por jugador</h3>
+  <div class="scroll"><table id="hStats"></table></div>
+  <p class="note">VPIP: % de manos en que mete dinero voluntariamente preflop. PFR: % en que sube preflop. 3-bet: % de veces que resube cuando tiene ocasión. AF: apuestas y subidas por cada pago después del flop. WTSD: % de flops vistos que llegan a showdown. W$SD: % de showdowns ganados. bb/100: ciegas grandes ganadas cada 100 manos.</p>
+  <div class="two hh-two">
+    <div><h3>Resultado por posición <select id="hWho" aria-label="Jugador"></select></h3><div class="scroll"><table id="hPos"></table></div></div>
+    <div><h3>Posibles errores</h3>
+      <div class="row tight"><label class="inl">Gravedad<select id="hSev"><option value="">Todas</option><option value="alta">Alta</option><option value="media">Media y alta</option></select></label><span class="note" id="hErrN"></span></div>
+      <ul class="errs" id="hErrs"></ul>
+      <p class="note">El asesor revisa cada decisión de las manos con cartas conocidas (las tuyas y las enseñadas en showdown) y marca las que se alejan claramente de su recomendación. Es una guía para repasar, no una verdad absoluta: la equidad usa rangos estimados.</p>
+    </div>
+  </div>
+  <div class="row" style="margin-top:14px"><button id="hExport">Exportar sesión (JSON)</button><label class="filebtn">Importar sesión<input type="file" id="hImport" accept=".json"></label><button id="hClear">Vaciar manos de la sesión</button></div>
+</div></section>
+<header class="band felt" id="mesa"><div class="wrap">
+  <h2 style="font-size:clamp(32px,4.4vw,48px)">Simulador: mesa de bots NL Hold'em 6-max</h2>
   <p class="sub">Tu bot (rojo) juega solo contra cinco bots rivales. Fichas ficticias, ciegas 1/2 y 100 ciegas grandes al empezar cada mano.</p>
   <div class="stage">
     <div class="tbl" id="tbl"><div class="oval"></div><div class="mid"><div class="cards board" id="board"></div><div class="pot" id="pot">Bote 0</div></div></div>
@@ -671,6 +799,461 @@ function preDecide(v,R){
   return{a:'r',to:Math.round(to),why,strat};
 }
 
+// ===== Asesor independiente: entrada manual, recomendación razonada =====
+// No lee ninguna mesa: el usuario introduce la situación y el asesor responde.
+// Todas las cantidades internas van en ciegas grandes (bb).
+const ADV=(()=>{
+  const SUITS='shdc',SUIT_SYM={'♠':0,'♥':1,'♦':2,'♣':3};
+  // Carta en texto («Ah», «A♥», «10♦», «td») -> índice 0..51 del motor (rango*4+palo)
+  function parseCard(t){
+    t=String(t).trim();if(!t)return -1;
+    let r=t.slice(0,-1).toUpperCase(),s=t.slice(-1);
+    if(r==='10')r='T';
+    const ri=RK.indexOf(r);let si=SUIT_SYM[s];
+    if(si===undefined)si=SUITS.indexOf(s.toLowerCase());
+    if(ri<0||si<0||si===undefined||r.length!==1)return -1;
+    return ri*4+si;
+  }
+  const cardTxt=c=>RK[c>>2]+SUITS[c&3];
+
+  // Posiciones (de primera a última en hablar preflop) y rango de apertura por posición
+  const POSITIONS=['UTG','UTG+1','UTG+2','MP','HJ','CO','BTN','SB','BB'];
+  const OPEN_RANGE={UTG:.14,'UTG+1':.15,'UTG+2':.16,MP:.17,HJ:.20,CO:.27,BTN:.45,SB:.38,BB:.38};
+  const IN_POS={CO:1,BTN:1};
+  // Posiciones de una mesa de n jugadores, empezando por el botón
+  function tablePositions(n){
+    const early=['UTG','UTG+1','UTG+2','MP','HJ','CO'];
+    if(n<=2)return['BTN','BB'];
+    const k=n-3,rest=k<=0?[]:k===1?['CO']:k===2?['HJ','CO']:k===3?['UTG','HJ','CO']:k===4?['UTG','MP','HJ','CO']:k===5?['UTG','UTG+1','MP','HJ','CO']:early.slice(0,k);
+    return['BTN','SB','BB'].concat(rest);
+  }
+
+  // Perfiles de rival: multiplican la anchura de sus rangos
+  const PROFILES={
+    desconocido:{name:'Desconocido',vpip:.28,pfr:.18,three:.06,fold:1},
+    roca:{name:'Tight (roca)',vpip:.15,pfr:.10,three:.035,fold:1.15},
+    regular:{name:'Regular',vpip:.24,pfr:.19,three:.07,fold:1},
+    loose:{name:'Loose-pasivo (paga mucho)',vpip:.50,pfr:.10,three:.03,fold:.7},
+    agresivo:{name:'Agresivo (sube mucho)',vpip:.40,pfr:.30,three:.12,fold:.9}
+  };
+  // Perfil a partir de estadísticas reales (por ejemplo, del analizador de historiales)
+  function profileFromStats(st){
+    if(!st||!st.hands)return PROFILES.desconocido;
+    const w=Math.min(1,st.hands/60),d=PROFILES.desconocido,mix=(a,b)=>a*w+b*(1-w);
+    return{name:st.name||'Rival',vpip:mix(st.vpip,d.vpip),pfr:mix(st.pfr,d.pfr),three:mix(st.threeBet||d.three,d.three),fold:st.vpip>0.45&&st.pfr<0.12?0.7:1,fromStats:true,hands:st.hands};
+  }
+
+  const pc=x=>Math.round(x*100)+'%';
+  const bbTxt=x=>(Math.round(x*10)/10).toLocaleString('es-ES')+' bb';
+
+  // Outs que llevan a escalera o color (proyectos), contados carta a carta
+  function drawOuts(hole,board){
+    if(board.length<3||board.length>=5)return{outs:0,kind:''};
+    const used=new Set(hole.concat(board)),cur=ev(hole.concat(board))>>20;
+    if(cur>=4)return{outs:0,kind:''};
+    let fl=0,st=0;
+    for(let c=0;c<52;c++){if(used.has(c))continue;
+      const v=ev(hole.concat(board,[c]))>>20,vb=ev(board.concat([c]))>>20;
+      if(v>=4&&vb<v){if(v===5||v===8)fl++;else st++}}
+    const kinds=[];if(fl>=7)kinds.push('proyecto de color');if(st>=7)kinds.push('proyecto de escalera abierta');else if(st>=3)kinds.push('escalera interna (gutshot)');
+    return{outs:fl+st,kind:kinds.join(' + ')};
+  }
+
+  function handLabel(hole,board){
+    const name=clsName(cls(hole[0],hole[1]));
+    if(board.length<3)return name;
+    const v=ev(hole.concat(board)),c=v>>20,R=i=>RK[i];
+    const txt=c===1?'pareja de '+R((v>>12)&15):c===2?'doble pareja de '+R((v>>8)&15)+' y '+R((v>>4)&15):c===3?'trío de '+R((v>>8)&15):c===7?'póker de '+R((v>>4)&15):CATS[c].toLowerCase();
+    return name+': '+txt;
+  }
+
+  // Rango estimado de cada rival (fracción "top X%" de manos) según la línea preflop
+  function villainRange(s,prof){
+    const line=s.preflopLine||'rivalSube';
+    let r=line==='yoSubo'?Math.max(0.12,prof.vpip*0.9):line==='rivalSube'?prof.pfr:line==='tresBet'?prof.three:line==='yo3bet'?Math.max(0.06,prof.pfr*0.45):prof.vpip*1.3;
+    if(s.toCall>0){const sz=s.toCall/Math.max(1e-9,s.pot-s.toCall);r*=sz>0.9?0.6:sz>0.5?0.72:0.85}
+    if(s.facingRaise)r*=0.55;
+    return Math.max(0.02,Math.min(1,r));
+  }
+
+  // Normaliza la entrada a bb y aplica valores por defecto
+  function normalize(inp){
+    const bb=+inp.bb>0?+inp.bb:1,toBB=x=>(+x||0)/bb;
+    const s={
+      hole:inp.hole.map(c=>typeof c==='number'?c:parseCard(c)),
+      board:(inp.board||[]).map(c=>typeof c==='number'?c:parseCard(c)),
+      position:inp.position||'BTN',
+      players:Math.max(2,Math.min(10,inp.players|0||6)),
+      bb,pot:toBB(inp.pot),toCall:toBB(inp.toCall),stack:toBB(inp.stack||100*bb),
+      opponents:Math.max(1,inp.opponents|0||1),
+      preflopAction:inp.preflopAction||'nadie',limpers:inp.limpers|0,
+      preflopLine:inp.preflopLine,facingRaise:!!inp.facingRaise,
+      profile:inp.profile&&typeof inp.profile==='object'?inp.profile:PROFILES[inp.profile]||PROFILES.desconocido,
+      iters:inp.iters||2500
+    };
+    if(s.hole.length!==2||s.hole.some(c=>c<0))throw new Error('Faltan tus dos cartas');
+    if(s.board.some(c=>c<0)||[0,3,4,5].indexOf(s.board.length)<0)throw new Error('El board debe tener 0, 3, 4 o 5 cartas');
+    const all=s.hole.concat(s.board);if(new Set(all).size!==all.length)throw new Error('Hay cartas repetidas');
+    if(s.board.length===0&&s.pot<=0){ // bote preflop por defecto: ciegas + cojos + apuesta a pagar
+      s.pot=1.5+s.limpers+(s.preflopAction==='nadie'?0:Math.max(0,s.toCall));
+    }
+    return s;
+  }
+
+  // Redondeo a fichas manejables: enteros si la ciega grande es 2 o más, céntimos si no
+  const roundChips=(x,bb)=>bb>=2?Math.round(x):Math.round(x*100)/100;
+  const out=(action,amountBB,s,o)=>Object.assign({action,amountBB,amount:amountBB==null?null:roundChips(amountBB*s.bb,s.bb)},o);
+  const ACT_ES={fold:'Retirarse',check:'Pasar',call:'Pagar',bet:'Apostar',raise:'Subir',allin:'All-in'};
+
+  function preflop(s,R){
+    const c=cls(s.hole[0],s.hole[1]),hn=clsName(c),p=HPCT[c],pos=s.position,prof=s.profile;
+    const reasons=[],ip=!!IN_POS[pos];let open=OPEN_RANGE[pos]||0.2;
+    // Con mesas cortas se abre más ancho desde las primeras posiciones
+    if(s.players<=4&&pos!=='SB'&&pos!=='BB')open=Math.max(open,{2:.8,3:.5,4:.33}[s.players]||open);
+    reasons.push(`${hn} está en el top ${pc(p)} de las 169 manos iniciales.`);
+    const eff=s.stack;
+    const eqVs=(rng,n)=>equity(s.hole,[],Array(n||1).fill(rng),Math.min(s.iters,1500),R);
+    const need=s.toCall/(s.pot+s.toCall||1);
+    // Stack corto: modo push/fold
+    if(eff<=15){
+      const push=Math.min(0.75,open*(1+(15-eff)/10)*(s.preflopAction==='nadie'?1:0.45));
+      reasons.push(`Stack efectivo de ${bbTxt(eff)}: con menos de 15 bb se juega a all-in o retirarse.`);
+      if(p<=push)return out('allin',eff,s,{reasons:reasons.concat(`Tu mano entra en el rango de all-in (${pc(push)}).`),p,range:push,clear:p<push*0.7});
+      if(s.toCall===0)return out('check',null,s,{reasons:reasons.concat('Pasas gratis desde la ciega grande.'),p,range:push});
+      return out('fold',null,s,{reasons:reasons.concat(`Fuera del rango de all-in (${pc(push)}).`),p,range:push,clear:p>push*1.5});
+    }
+    if(s.preflopAction==='nadie'||s.preflopAction==='limp'){
+      const lim=s.preflopAction==='limp'?Math.max(1,s.limpers):0;
+      const rng=open*(lim?Math.max(0.55,1-0.15*lim):1);
+      if(pos==='BB'&&lim===0&&s.toCall===0)return out('check',null,s,{reasons:reasons.concat('Todos se retiran o completan: pasas en la ciega grande.'),p,range:rng});
+      if(p<=rng){
+        const to=(pos==='SB'?3:pos==='BB'?4:2.5)+lim*(pos==='BB'?1:1);
+        reasons.push(lim?`Hay ${lim} jugador${lim>1?'es':''} que solo pag${lim>1?'an':'a'} (limp): subo para aislar (${pc(rng)} de manos).`:`Desde ${pos} se abre el ${pc(rng)} de manos y la tuya entra.`);
+        return out('raise',Math.min(to,eff),s,{reasons,p,range:rng,clear:p<rng*0.7,sizing:`${bbTxt(to)}: ${pos==='SB'?'3 bb desde la ciega pequeña':'2,5 bb'}${lim?' + 1 bb por cada limper':''}`});
+      }
+      if(s.toCall===0)return out('check',null,s,{reasons:reasons.concat('Fuera de rango, pero pasas gratis.'),p,range:rng});
+      if(pos==='SB'&&lim>0&&p<=0.55)return out('call',s.toCall,s,{reasons:reasons.concat('Completas la ciega pequeña: el bote ya tiene limpers y el precio es muy bajo.'),p,range:rng});
+      if(lim>0&&p<=0.3&&(pos==='BTN'||pos==='CO')&&s.toCall<=1)return out('call',s.toCall,s,{reasons:reasons.concat('Pagas el limp en posición con una mano especulativa.'),p,range:rng});
+      return out('fold',null,s,{reasons:reasons.concat(`Fuera del rango de apertura de ${pos} (${pc(rng)}).`),p,range:rng,clear:p>rng*1.5});
+    }
+    const pfrRange=s.preflopAction==='subida'?prof.pfr:s.preflopAction==='3bet'?prof.three:prof.three*0.4;
+    const villain=Math.max(0.015,pfrRange);
+    const realize=pos==='BB'?0.85:ip?0.95:0.78;
+    if(s.preflopAction==='subida'){
+      const v3=Math.max(0.035,Math.min(0.07,villain*0.3));
+      reasons.push(`El que sube juega aprox. el top ${pc(villain)} (${prof.name.toLowerCase()}).`);
+      if(p<=v3){const posted=pos==='BB'?1:pos==='SB'?0.5:0,to=(s.toCall+posted)*(ip?3:3.7);return out('raise',Math.min(eff,to),s,{reasons:reasons.concat(`3-bet de valor: tu mano está en el top ${pc(v3)}.`),p,range:v3,clear:p<v3*0.6,sizing:ip?'3x la subida en posición':'3,7x la subida fuera de posición'})}
+      const eq=eqVs(villain,Math.max(1,s.opponents));
+      reasons.push(`Equidad contra ese rango: ${pc(eq)}; realizas ~${pc(realize)} de ella ${ip?'en posición':pos==='BB'?'cerrando la acción en la ciega grande':'fuera de posición'} → ${pc(eq*realize)}.`);
+      reasons.push(`Necesitas ${pc(need)} para pagar (pagas ${bbTxt(s.toCall)} para ganar ${bbTxt(s.pot+s.toCall)}).`);
+      const setMine=(c%14===0)&&s.toCall<=eff/15;
+      if(eq*realize>=need+0.02||setMine){
+        if(setMine&&eq*realize<need+0.02)reasons.push(`Pareja pequeña con odds implícitas: pagas menos de 1/15 de tu stack buscando trío.`);
+        return out('call',s.toCall,s,{reasons,p,eq,need,clear:eq*realize>need+0.08});
+      }
+      return out('fold',null,s,{reasons:reasons.concat('No compensa: tu equidad realizable queda por debajo de lo que necesitas.'),p,eq,need,clear:eq*realize<need-0.06});
+    }
+    // Ante 3-bet o 4-bet o más
+    const v4=s.preflopAction==='3bet'?Math.max(0.012,villain*0.4):0.012;
+    reasons.push(`Rango estimado del rival tras ${s.preflopAction==='3bet'?'un 3-bet':'un 4-bet o más'}: top ${pc(villain)}.`);
+    if(p<=v4){
+      const allin=s.preflopAction!=='3bet'||s.toCall*2.3>=eff*0.4;
+      return out(allin?'allin':'raise',allin?eff:Math.min(eff,s.toCall*2.3+1),s,{reasons:reasons.concat(`Tu mano está en el top ${pc(v4)}: vuelves a subir${allin?' all-in':' (4-bet)'}.`),p,range:v4,clear:true,sizing:allin?'all-in':'unas 2,3x el 3-bet'});
+    }
+    const eq=eqVs(villain,1);
+    reasons.push(`Equidad contra ese rango: ${pc(eq)} (realizable ~${pc(eq*realize)}); necesitas ${pc(need)}.`);
+    if(eq*realize>=need+0.02&&s.toCall<=eff*0.35)return out('call',s.toCall,s,{reasons,p,eq,need,clear:eq*realize>need+0.08});
+    return out('fold',null,s,{reasons:reasons.concat('Sin odds suficientes para seguir.'),p,eq,need,clear:eq*realize<need-0.06});
+  }
+
+  function postflop(s,R){
+    const prof=s.profile,n=Math.max(1,s.opponents),reasons=[];
+    const rng=villainRange(s,prof),ranges=Array(n).fill(rng);
+    const eq=equity(s.hole,s.board,ranges,s.iters,R),err=Math.sqrt(eq*(1-eq)/s.iters);
+    const d=drawOuts(s.hole,s.board),street=s.board.length===3?'flop':s.board.length===4?'turn':'river';
+    const spr=s.stack/Math.max(0.5,s.pot);
+    reasons.push(`Tienes ${handLabel(s.hole,s.board)}${d.kind?' con '+d.kind+` (${d.outs} outs, ≈${pc(Math.min(1,d.outs*(street==='flop'?4:2)/100))} de ligar por la regla del ${street==='flop'?'4':'2'})`:''}.`);
+    reasons.push(`Rango estimado de ${n>1?'cada rival':'tu rival'}: top ${pc(rng)} (${prof.name.toLowerCase()}${s.toCall>0?', estrechado por su apuesta':''}).`);
+    reasons.push(`Equidad Monte Carlo (${s.iters} simulaciones): ${pc(eq)} ± ${Math.max(1,Math.round(err*196))} puntos.`);
+    const base={eq,range:rng,outs:d.outs,spr};
+    if(s.toCall<=0){
+      const need=0.6+0.05*(n-1);
+      if(eq>=need){
+        const f=eq>0.8?0.75:street==='river'?0.66:0.5,amt=Math.min(s.stack,s.pot*f);
+        reasons.push(`Con ${pc(eq)} vas por delante del rango que te paga (umbral ${pc(need)}): apuesta de valor.`);
+        if(amt>=s.stack*0.6)return out('allin',s.stack,s,Object.assign(base,{reasons:reasons.concat(`SPR ${spr.toFixed(1)}: el stack restante es pequeño frente al bote, vas all-in.`),clear:eq>need+0.1}));
+        return out('bet',amt,s,Object.assign(base,{reasons,sizing:`${Math.round(f*100)}% del bote`,clear:eq>need+0.1}));
+      }
+      if(n===1&&street!=='river'&&d.outs>=8&&eq>=0.3){
+        const amt=Math.min(s.stack,s.pot*0.5);
+        return out('bet',amt,s,Object.assign(base,{reasons:reasons.concat(`Semifarol: tu proyecto gana muchas veces si te pagan y el rival puede retirarse ahora.`),sizing:'50% del bote',clear:false}));
+      }
+      if(n===1&&s.preflopLine==='yoSubo'&&street==='flop'&&eq>=0.35)
+        return out('bet',Math.min(s.stack,s.pot*0.33),s,Object.assign(base,{reasons:reasons.concat('Continuation bet pequeña: fuiste el agresor preflop y el rango del rival falla el flop a menudo.'),sizing:'33% del bote',clear:false}));
+      return out('check',null,s,Object.assign(base,{reasons:reasons.concat(`Equidad insuficiente para apostar por valor: pasas y controlas el bote.`),clear:eq<need-0.15}));
+    }
+    const need=s.toCall/(s.pot+s.toCall);
+    const implied=street!=='river'&&d.outs>=8?Math.min(0.08,s.stack/(s.pot+s.toCall)*0.02):0;
+    const evCall=eq*(s.pot+s.toCall)-s.toCall;
+    reasons.push(`Odds del bote: pagas ${bbTxt(s.toCall)} para ganar ${bbTxt(s.pot+s.toCall)} → necesitas ${pc(need)} de equidad.`);
+    reasons.push(`EV de pagar ≈ ${pc(eq)}·${bbTxt(s.pot+s.toCall).replace(' bb','')} − ${bbTxt(s.toCall).replace(' bb','')} = ${evCall>=0?'+':''}${bbTxt(evCall)}.`);
+    Object.assign(base,{need,evCall});
+    if(eq>=0.72&&s.stack>s.toCall){
+      const to=Math.min(s.stack,s.toCall*3);
+      if(to>=s.stack*0.6)return out('allin',s.stack,s,Object.assign(base,{reasons:reasons.concat('Equidad muy alta y poco stack detrás: all-in.'),clear:true}));
+      return out('raise',to,s,Object.assign(base,{reasons:reasons.concat(`Equidad muy alta: subes por valor para cobrar más.`),sizing:'unas 3x su apuesta',clear:eq>0.8}));
+    }
+    if(eq+implied>=need){
+      if(implied>0&&eq<need)reasons.push(`Odds implícitas: con ${bbTxt(s.stack)} detrás, si ligas cobrarás más en las siguientes calles.`);
+      if(spr<1&&eq>=need+0.05)return out('allin',s.stack,s,Object.assign(base,{reasons:reasons.concat('Te quedan muy pocas fichas comparado con el bote: mejor all-in que pagar.'),clear:false}));
+      return out('call',s.toCall,s,Object.assign(base,{reasons:reasons.concat('Tu equidad supera lo que necesitas: pagar es rentable a largo plazo.'),clear:eq>need+0.1}));
+    }
+    return out('fold',null,s,Object.assign(base,{reasons:reasons.concat('Tu equidad no alcanza las odds del bote: retirarte pierde menos.'),clear:eq<need-0.1}));
+  }
+
+  // Punto de entrada: devuelve {action, amount (en fichas), amountBB, reasons[], eq, need, ...}
+  function advise(inp){
+    const s=normalize(inp);
+    const seed=hash(s.hole[0]*53+s.hole[1],s.board.reduce((a,c)=>a*53+c+1,7)^Math.round(s.pot*10)^Math.round(s.toCall*100)<<8);
+    const R=mulberry(seed);
+    const r=s.board.length===0?preflop(s,R):postflop(s,R);
+    r.label=ACT_ES[r.action]+(r.amount!=null&&r.action!=='fold'&&r.action!=='check'?' '+r.amount.toLocaleString('es-ES')+(r.action==='raise'?' (total)':''):'');
+    r.input=s;return r;
+  }
+  return{advise,roundChips,parseCard,cardTxt,POSITIONS,OPEN_RANGE,PROFILES,profileFromStats,tablePositions,drawOuts,ACT_ES};
+})();
+
+// ===== Analizador de historiales de manos =====
+// Lee historiales exportados (texto de PokerStars/Home Games y registro CSV de PokerNow),
+// calcula estadísticas por jugador y señala posibles errores comparando con el asesor.
+const HH=(()=>{
+  const num=t=>{if(t==null)return 0;const m=String(t).replace(/[^\d.,-]/g,'');
+    // "1,000.50" o "1.000,50" o "1000"
+    let x=m;if(/^-?\d+,\d{1,2}$/.test(x))x=x.replace(',','.');else if(/,\d{1,2}$/.test(x)&&x.indexOf('.')>=0)x=x.replace(/\./g,'').replace(',','.');else x=x.replace(/,/g,'');
+    const v=parseFloat(x);return isFinite(v)?v:0};
+  const cardsIn=t=>(String(t).match(/(10|[2-9TJQKA])\s*[shdc♠♥♦♣]/gi)||[]).map(x=>ADV.parseCard(x.replace(/\s+/g,''))).filter(c=>c>=0);
+  const newHand=site=>({id:'',site,sb:0,bb:0,buttonSeat:null,dealer:null,players:[],holes:{},hero:null,board:[],actions:[],returned:{},won:{},shown:{}});
+
+  // ---------- PokerStars (y formatos derivados: Home Games, dinero ficticio, torneos) ----------
+  function parseStars(text,opt){
+    const hands=[];let h=null,street=0,inSummary=false;
+    const lines=text.replace(/\r/g,'').split('\n');
+    const push=()=>{if(h&&h.players.length>=2&&h.actions.length)hands.push(h);h=null};
+    for(let raw of lines){
+      const line=raw.replace(/^﻿/,'').trim();if(!line)continue;
+      const hm=line.match(/Hand #\s*([\w-]+)\s*:/i);
+      if(hm&&!/^Seat \d+:/.test(line)){push();h=newHand('pokerstars');h.id=hm[1];street=0;inSummary=false;
+        const bl=[...line.matchAll(/\(([^()]*)\)/g)].map(x=>x[1].match(/^\D*?([\d.,]+)\s*\/\s*\D*?([\d.,]+)/)).filter(Boolean).pop();
+        if(bl){h.sb=num(bl[1]);h.bb=num(bl[2])}continue}
+      if(!h)continue;
+      if(/^\*\*\* SUMMARY/i.test(line)){inSummary=true;continue}
+      if(inSummary)continue;
+      let m;
+      if((m=line.match(/Seat #(\d+) is the button/i))){h.buttonSeat=+m[1];continue}
+      if((m=line.match(/^Seat (\d+): (.+?) \(\s*[^\d(]*([\d.,]+)\s*[^)]*in chips/i))){h.players.push({seat:+m[1],name:m[2],stack:num(m[3])});continue}
+      if((m=line.match(/^Dealt to (.+?) \[([^\]]+)\]/i))){h.hero=m[1];h.holes[m[1]]=cardsIn(m[2]);continue}
+      if((m=line.match(/^\*\*\* (FIRST |SECOND )?(FLOP|TURN|RIVER) \*\*\*(.*)$/i))){
+        if(m[1]&&/second/i.test(m[1]))continue;
+        street={FLOP:1,TURN:2,RIVER:3}[m[2].toUpperCase()];
+        const br=m[3].match(/\[[^\]]+\]/g)||[];if(street===1)h.board=cardsIn(br[0]||'');else h.board=h.board.slice(0,street+1).concat(cardsIn(br[br.length-1]||'')).slice(0,street+2);
+        continue}
+      if(/^\*\*\* (HOLE CARDS|PRE-?FLOP)/i.test(line)){street=0;continue}
+      if((m=line.match(/^Uncalled bet \(\s*([^)]+)\) returned to (.+)$/i))){h.returned[m[2]]=(h.returned[m[2]]||0)+num(m[1]);continue}
+      if((m=line.match(/^(.+?) collected (\S+) from/i))){h.won[m[1]]=(h.won[m[1]]||0)+num(m[2]);continue}
+      if((m=line.match(/^(.+?): shows \[([^\]]+)\]/i))){h.shown[m[1]]=cardsIn(m[2]);h.holes[m[1]]=h.shown[m[1]];continue}
+      if((m=line.match(/^(.+?): (posts small & big blinds|posts small blind|posts big blind|posts the ante|posts straddle|posts|folds|checks|calls|bets|raises)\b\s*(.*)$/i))){
+        const name=m[1],verb=m[2].toLowerCase(),rest=m[3],allin=/all-in/i.test(rest);
+        if(verb==='raises'){const t=rest.match(/to\s+\S*?([\d.,]+)/i);h.actions.push({street,name,type:'raise',to:num(t?t[1]:rest),allin})}
+        else if(verb==='calls')h.actions.push({street,name,type:'call',amount:num(rest),allin});
+        else if(verb==='bets')h.actions.push({street,name,type:'bet',amount:num(rest),allin});
+        else if(verb==='checks')h.actions.push({street,name,type:'check'});
+        else if(verb==='folds')h.actions.push({street,name,type:'fold'});
+        else if(verb==='posts the ante')h.actions.push({street:0,name,type:'ante',amount:num(rest)});
+        else{const amt=num(rest.split(' ')[0]);h.actions.push({street:0,name,type:'post',amount:amt,blind:verb.includes('small &')?'sbbb':verb.includes('small')?'sb':verb.includes('big')?'bb':'other'})}
+      }
+    }
+    push();
+    for(const x of hands){if(!x.bb){const b=x.actions.find(a=>a.blind==='bb');x.bb=b?b.amount:1}if(!x.sb)x.sb=x.bb/2}
+    return hands;
+  }
+
+  // ---------- PokerNow (registro CSV "entry,at,order") ----------
+  function csvRows(text){
+    const rows=[];let row=[],f='',q=false;
+    for(let i=0;i<text.length;i++){const ch=text[i];
+      if(q){if(ch==='"'){if(text[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}
+      else if(ch==='"')q=true;else if(ch===','){row.push(f);f=''}else if(ch==='\n'){row.push(f);rows.push(row);row=[];f=''}else if(ch!=='\r')f+=ch}
+    if(f||row.length){row.push(f);rows.push(row)}
+    return rows;
+  }
+  function parsePokerNow(text,opt){
+    let rows=csvRows(text).filter(r=>r.length&&r[0]);
+    if(rows.length&&/^entry$/i.test(rows[0][0]))rows=rows.slice(1);
+    const hasOrder=rows.every(r=>r[2]&&/^\d+$/.test(r[2]));
+    if(hasOrder)rows.sort((a,b)=>(+a[2])-(+b[2]));
+    else if(rows.length>1&&/ending hand/i.test(rows[0][0]))rows.reverse(); // el CSV suele venir de más nuevo a más antiguo
+    const short=n=>n.replace(/\s*@\s*\S+$/,'').trim();
+    const nm=t=>{const m=t.match(/^"(.+?)"/);return m?short(m[1]):null};
+    const heroName=opt&&opt.hero;
+    const hands=[];let h=null,street=0;
+    for(const r of rows){const e=r[0].trim();let m;
+      if((m=e.match(/^-- starting hand #(\d+)[^(]*(?:\(id: ([^)]+)\))?.*?(?:\(dealer: "(.+?)"\))?/i))){
+        if(h&&h.actions.length)hands.push(h);
+        h=newHand('pokernow');h.id=m[2]||m[1];h.dealer=m[3]?short(m[3]):null;street=0;
+        if(/Omaha/i.test(e))h.skip=true;continue}
+      if(!h)continue;
+      if(/^-- ending hand/i.test(e)){if(h.actions.length&&!h.skip)hands.push(h);h=null;continue}
+      if((m=e.match(/^Player stacks:(.*)$/i))){
+        for(const p of m[1].split('|')){const x=p.match(/#(\d+)\s+"(.+?)"\s+\(([\d.,]+)\)/);if(x)h.players.push({seat:+x[1],name:short(x[2]),stack:num(x[3])})}
+        if(h.dealer){const d=h.players.find(p=>p.name===h.dealer);if(d)h.buttonSeat=d.seat}
+        continue}
+      if((m=e.match(/^Your hand is (.+)$/i))){const c=cardsIn(m[1]);if(heroName){h.hero=heroName;h.holes[heroName]=c}else h.heroCards=c;continue}
+      if((m=e.match(/^(Flop|Turn|River)\s*(\(second run\))?:?\s*(.*)$/i))){
+        if(m[2])continue;street={flop:1,turn:2,river:3}[m[1].toLowerCase()];
+        const br=m[3].match(/\[[^\]]+\]/g)||[];
+        if(street===1)h.board=cardsIn(br[0]||m[3]);else h.board=h.board.slice(0,street+1).concat(cardsIn(br[br.length-1]||'')).slice(0,street+2);
+        continue}
+      if((m=e.match(/^Uncalled bet of ([\d.,]+) returned to "(.+?)"/i))){const n=short(m[2]);h.returned[n]=(h.returned[n]||0)+num(m[1]);continue}
+      const who=nm(e);if(!who)continue;
+      const rest=e.replace(/^".+?"\s*/,'');
+      if((m=rest.match(/^posts a (small|big) blind of ([\d.,]+)/i))){
+        const a=num(m[2]);h.actions.push({street:0,name:who,type:'post',amount:a,blind:m[1].toLowerCase()==='small'?'sb':'bb'});
+        if(m[1].toLowerCase()==='small')h.sb=h.sb||a;else h.bb=h.bb||a;continue}
+      if((m=rest.match(/^posts a (?:missing|missed) .*? of ([\d.,]+)/i))){h.actions.push({street:0,name:who,type:'ante',amount:num(m[1])});continue}
+      if((m=rest.match(/^posts a straddle of ([\d.,]+)/i))){h.actions.push({street:0,name:who,type:'post',amount:num(m[1]),blind:'straddle'});continue}
+      if((m=rest.match(/^posts an ante of ([\d.,]+)/i))){h.actions.push({street:0,name:who,type:'ante',amount:num(m[1])});continue}
+      const allin=/all in/i.test(rest);
+      // En PokerNow "calls X" y "bets X" indican el total apostado en la calle, igual que "raises to X"
+      if((m=rest.match(/^raises to ([\d.,]+)/i))){h.actions.push({street,name:who,type:'raise',to:num(m[1]),allin});continue}
+      if((m=rest.match(/^calls ([\d.,]+)/i))){h.actions.push({street,name:who,type:'call',to:num(m[1]),allin});continue}
+      if((m=rest.match(/^bets ([\d.,]+)/i))){h.actions.push({street,name:who,type:'bet',to:num(m[1]),allin});continue}
+      if(/^checks/i.test(rest)){h.actions.push({street,name:who,type:'check'});continue}
+      if(/^folds/i.test(rest)){h.actions.push({street,name:who,type:'fold'});continue}
+      if((m=rest.match(/^shows a (.+?)\.?$/i))){h.shown[who]=cardsIn(m[1]);h.holes[who]=h.shown[who];continue}
+      if((m=rest.match(/^collected ([\d.,]+)/i))){h.won[who]=(h.won[who]||0)+num(m[1]);continue}
+    }
+    if(h&&h.actions.length&&!h.skip)hands.push(h);
+    for(const x of hands){if(!x.bb)x.bb=1;if(!x.sb)x.sb=x.bb/2}
+    return hands;
+  }
+  function detect(text){
+    if(/-- starting hand #/i.test(text))return'pokernow';
+    if(/Hand #[\w-]+\s*:/i.test(text))return'pokerstars';
+    return null;
+  }
+  function parse(text,opt){
+    const kind=detect(text);
+    if(kind==='pokernow')return{kind,hands:parsePokerNow(text,opt)};
+    if(kind==='pokerstars')return{kind,hands:parseStars(text,opt)};
+    return{kind:null,hands:[]};
+  }
+
+  // ---------- Repetición de la mano: estado de cada decisión ----------
+  function positionsOf(h){
+    const seats=h.players.map(p=>p.seat).sort((a,b)=>a-b),n=seats.length;
+    let bi=seats.indexOf(h.buttonSeat);
+    if(bi<0){ // sin botón: se deduce de la ciega pequeña
+      const sb=h.actions.find(a=>a.blind==='sb'),p=sb&&h.players.find(x=>x.name===sb.name);
+      bi=p?(seats.indexOf(p.seat)-(n===2?0:1)+n)%n:0}
+    const names=ADV.tablePositions(n),pos={};
+    for(let k=0;k<n;k++){const seat=seats[(bi+k)%n],pl=h.players.find(p=>p.seat===seat);pos[pl.name]=names[k]}
+    return pos;
+  }
+  function replay(h){
+    const pos=positionsOf(h),stack={},inv={},folded=new Set(),vol=new Set(),dec=[];
+    h.players.forEach(p=>{stack[p.name]=p.stack;inv[p.name]=0});
+    let pot=0,street=-1,bets={},cur=0,raises=0,limpers=0,preAgg=null,preRaises=0,streetAgg=0;
+    const put=(n,a)=>{a=Math.max(0,Math.min(a,stack[n]??a));stack[n]=(stack[n]??0)-a;inv[n]=(inv[n]||0)+a;pot+=a;bets[n]=(bets[n]||0)+a};
+    for(const a of h.actions){
+      if(a.street!==street){if(a.street>0){bets={};cur=0;streetAgg=0}street=a.street}
+      if(!(a.name in stack)){stack[a.name]=0;inv[a.name]=0}
+      if(a.type==='ante'){const x=Math.min(a.amount,stack[a.name]);stack[a.name]-=x;inv[a.name]+=x;pot+=x;continue}
+      if(a.type==='post'){put(a.name,a.amount);cur=Math.max(cur,bets[a.name]);continue}
+      const toCall=Math.max(0,cur-(bets[a.name]||0));
+      // Preflop cuentan como rivales los que ya han metido fichas voluntariamente; después, los que siguen en la mano
+      const others=street===0?[...vol].filter(n=>n!==a.name).length:h.players.filter(p=>p.name!==a.name&&!folded.has(p.name)).length;
+      dec.push({name:a.name,street,pos:pos[a.name],type:a.type,toCall,pot,stack:stack[a.name],raises:street===0?raises:streetAgg,limpers,preRaises,
+        preAgg,board:h.board.slice(0,street===0?0:street+2),others,players:h.players.length,bb:h.bb});
+      if(a.type==='fold')folded.add(a.name);
+      else if(a.type==='call'){const amt=a.to!=null?a.to-(bets[a.name]||0):a.amount;put(a.name,amt);if(street===0){vol.add(a.name);if(raises===0)limpers++}}
+      else if(a.type==='bet'||a.type==='raise'){
+        const to=a.to!=null?a.to:(bets[a.name]||0)+a.amount;put(a.name,to-(bets[a.name]||0));cur=Math.max(cur,bets[a.name]);
+        if(street===0){raises++;preAgg=a.name;preRaises=raises;vol.add(a.name)}else streetAgg++}
+    }
+    for(const n in h.returned){if(n in stack){stack[n]+=h.returned[n];inv[n]-=h.returned[n];pot-=h.returned[n]}}
+    const live=h.players.filter(p=>!folded.has(p.name)).map(p=>p.name);
+    const net={};h.players.forEach(p=>net[p.name]=(h.won[p.name]||0)-(inv[p.name]||0));
+    return{pos,dec,net,showdown:live.length>=2?live:[],sawFlop:new Set(h.actions.filter(a=>a.street>=1).map(a=>a.name)),preAgg};
+  }
+
+  // ---------- Estadísticas por jugador ----------
+  function blank(name){return{name,hands:0,vpip:0,pfr:0,threeOpp:0,three:0,agg:0,cal:0,fold:0,chk:0,sawFlop:0,wtsd:0,wsd:0,netBB:0,net:0,byPos:{}}}
+  function computeStats(hands){
+    const S={};
+    for(const h of hands){
+      const r=replay(h);
+      for(const p of h.players){const s=S[p.name]=S[p.name]||blank(p.name);s.hands++;const ps=r.pos[p.name];
+        const bp=s.byPos[ps]=s.byPos[ps]||{hands:0,netBB:0};bp.hands++;bp.netBB+=r.net[p.name]/h.bb;s.netBB+=r.net[p.name]/h.bb;s.net+=r.net[p.name];
+        const d=r.dec.filter(x=>x.name===p.name),pre=d.filter(x=>x.street===0);
+        if(pre.some(x=>x.type==='call'||x.type==='raise'||x.type==='bet'))s.vpip++;
+        if(pre.some(x=>x.type==='raise'||x.type==='bet'))s.pfr++;
+        const o=pre.find(x=>x.raises===1);if(o){s.threeOpp++;if(o.type==='raise')s.three++}
+        for(const x of d)if(x.street>0){if(x.type==='bet'||x.type==='raise')s.agg++;else if(x.type==='call')s.cal++;else if(x.type==='fold')s.fold++;else s.chk++}
+        if(r.sawFlop.has(p.name))s.sawFlop++;
+        if(r.showdown.includes(p.name)){s.wtsd++;if((h.won[p.name]||0)>0)s.wsd++}
+      }
+    }
+    for(const k in S){const s=S[k];s.vpipPct=s.vpip/s.hands;s.pfrPct=s.pfr/s.hands;s.threeBet=s.threeOpp?s.three/s.threeOpp:0;
+      s.af=s.cal?s.agg/s.cal:s.agg?Infinity:0;s.afq=(s.agg+s.cal+s.fold)?s.agg/(s.agg+s.cal+s.fold):0;
+      s.wtsdPct=s.sawFlop?s.wtsd/s.sawFlop:0;s.wsdPct=s.wtsd?s.wsd/s.wtsd:0;s.bb100=s.netBB/s.hands*100}
+    return S;
+  }
+  const asProfile=s=>s?ADV.profileFromStats({name:s.name,hands:s.hands,vpip:s.vpipPct,pfr:s.pfrPct,threeBet:s.threeBet}):null;
+
+  // ---------- Errores por mano ----------
+  const cat=a=>a==='fold'?'fold':a==='check'?'check':a==='call'?'call':'raise';
+  const ACT={fold:'se retira',check:'pasa',call:'paga',raise:'sube',bet:'apuesta'};
+  function analyzeHand(h,stats,who){
+    const r=replay(h),out=[];
+    for(const d of r.dec){
+      if(who&&d.name!==who)continue;
+      const hole=h.holes[d.name];if(!hole||hole.length!==2)continue;
+      const preflopAction=d.street===0?(d.raises===0?(d.limpers?'limp':'nadie'):d.raises===1?'subida':d.raises===2?'3bet':'4bet'):undefined;
+      const oppName=r.preAgg&&r.preAgg!==d.name?r.preAgg:(h.players.find(p=>p.name!==d.name)||{}).name;
+      const prof=asProfile(stats&&stats[oppName])||ADV.PROFILES.desconocido;
+      const line=d.street===0?undefined:r.preAgg===d.name?'yoSubo':!r.preAgg?'limp':d.preRaises>=2?'tresBet':'rivalSube';
+      let adv;
+      try{adv=ADV.advise({hole:hole,board:d.board,position:d.pos,players:d.players,bb:1,pot:d.pot/d.bb,toCall:d.toCall/d.bb,stack:Math.max(0.01,d.stack/d.bb),
+        opponents:Math.max(1,d.others),preflopAction,limpers:d.limpers,preflopLine:line,facingRaise:d.street>0&&d.raises>=2&&d.toCall>0,profile:prof,iters:700})}catch(e){continue}
+      const act=cat(d.type),rec=adv.action==='allin'?(d.toCall>=d.stack?'call':'raise'):cat(adv.action);
+      if(act===rec||(act==='check'&&rec==='fold')||(act==='fold'&&rec==='check'))continue;
+      let sev=null,msg='',loss=null;
+      const pre=d.street===0;
+      if(act==='fold'&&(rec==='call'||rec==='raise')&&adv.clear){
+        if(!pre&&adv.evCall!=null){loss=adv.evCall;sev=loss>3?'alta':loss>1?'media':'baja'}else sev=adv.p<=0.08?'alta':'media';
+        msg=pre?`Se retira con ${clsName(cls(hole[0],hole[1]))}, que está dentro del rango para ${rec==='raise'?'subir':'pagar'}.`:`Se retira con ${Math.round(adv.eq*100)}% de equidad cuando necesitaba ${Math.round(adv.need*100)}%.`}
+      else if(act==='call'&&rec==='fold'&&adv.clear){
+        if(!pre&&adv.evCall!=null){loss=-adv.evCall;sev=loss>3?'alta':loss>1?'media':'baja'}else sev='media';
+        msg=pre?`Paga con ${clsName(cls(hole[0],hole[1]))} (top ${Math.round(adv.p*100)}%) sin equidad suficiente frente a la subida.`:`Paga con ${Math.round(adv.eq*100)}% de equidad cuando necesitaba ${Math.round(adv.need*100)}%.`}
+      else if(act==='raise'&&rec==='fold'&&pre&&adv.clear){sev=adv.p>0.6?'alta':'media';msg=`Sube con ${clsName(cls(hole[0],hole[1]))} (top ${Math.round(adv.p*100)}%), muy fuera del rango de ${d.pos}.`}
+      else if(act==='raise'&&rec==='fold'&&!pre&&d.toCall>0&&adv.eq<adv.need-0.15){sev='baja';msg=`Sube con solo ${Math.round(adv.eq*100)}% de equidad: es un farol caro, revisa si el rival se retira a menudo.`}
+      else if(act==='call'&&pre&&d.raises===0&&rec==='fold'){sev='baja';msg=`Entra pagando (limp) con ${clsName(cls(hole[0],hole[1]))} fuera de rango; mejor subir o retirarse.`}
+      else if(act==='check'&&rec==='raise'&&!pre&&adv.eq>0.8){sev='baja';msg=`Pasa con ${Math.round(adv.eq*100)}% de equidad: pierde valor, apostar cobra a manos peores.`}
+      else if(act==='call'&&rec==='raise'&&adv.eq>0.82){sev='baja';msg=`Solo paga con ${Math.round(adv.eq*100)}% de equidad: subir cobraría más.`}
+      if(!sev)continue;
+      out.push({hand:h.id,name:d.name,street:['Preflop','Flop','Turno','River'][d.street],pos:d.pos,cards:hole.map(ADV.cardTxt).join(' '),board:d.board.map(ADV.cardTxt).join(' '),
+        actual:ACT[d.type]||d.type,advice:adv.label,severity:sev,lossBB:loss,msg,reasons:adv.reasons});
+    }
+    return out;
+  }
+  function analyze(hands,who){
+    const stats=computeStats(hands),errors=[];
+    for(const h of hands)errors.push(...analyzeHand(h,stats,who));
+    return{stats,errors};
+  }
+  return{parse,detect,parseStars,parsePokerNow,computeStats,analyze,analyzeHand,replay,positionsOf,asProfile,csvRows};
+})();
+
 // ===== Interfaz =====
 const $=id=>document.getElementById(id);
 const nf=(x,d=1)=>(x>0?'+':'')+x.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d});
@@ -943,5 +1526,240 @@ $('huMode').value=hu.mode;$('huMode').onchange=e=>{hu.mode=e.target.value;huSave
 $('huReset').onclick=()=>{if($('huReset').dataset.c!=='1'){$('huReset').dataset.c='1';$('huReset').textContent='Pulsa otra vez para borrar';setTimeout(()=>{$('huReset').dataset.c='';$('huReset').textContent='Reiniciar marcador'},4000);return}
   hu.score={h:0,sum:0,sq:0,log:[]};hu.st=[newStats(),newStats()];hu.hi=0;hu.seed=(Math.random()*1e9)|0;$('huLog').innerHTML='';$('huReset').dataset.c='';$('huReset').textContent='Reiniciar marcador';huSave();huScore()};
 $('huAct').style.display='none';
+
+// ===== Interfaz del asesor, del analizador de historiales y de las sesiones =====
+(()=>{
+  const g=id=>document.getElementById(id);
+  if(!g('asesor'))return;
+  const SKEY='asesor-poker-v1',SUITC='shdc',SSYM=['♠','♥','♦','♣'];
+  const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const fmt=(x,d=1)=>(+x).toLocaleString('es-ES',{maximumFractionDigits:d});
+  const pc=x=>Math.round(x*100)+'%';
+  const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+
+  // ---------- Sesiones (varias a la vez, guardadas en este navegador) ----------
+  const blankDraft=()=>({cards:[-1,-1,-1,-1,-1,-1,-1],pos:'BTN',pre:'nadie',line:'rivalSube',pot:'',call:'',stackNow:'',opp:1,prof:'desconocido'});
+  const newSession=name=>({id:uid(),name,player:'',sb:1,bb:2,players:6,stack:200,hands:[],log:[],draft:blankDraft()});
+  let store;
+  function load(){
+    try{store=JSON.parse(localStorage.getItem(SKEY)||'null')}catch(e){store=null}
+    if(!store||!store.sessions||!Object.keys(store.sessions).length){const s=newSession('Sesión 1');store={current:s.id,sessions:{[s.id]:s}}}
+    if(!store.sessions[store.current])store.current=Object.keys(store.sessions)[0];
+    for(const s of Object.values(store.sessions)){s.draft=Object.assign(blankDraft(),s.draft||{});s.hands=s.hands||[];s.log=s.log||[]}
+  }
+  let saveT=null;
+  function save(now){clearTimeout(saveT);const f=()=>{try{localStorage.setItem(SKEY,JSON.stringify(store));g('hMsg').classList.remove('neg')}catch(e){g('hMsg').textContent='No se pudo guardar: el almacenamiento del navegador está lleno. Exporta la sesión y vacía manos.';g('hMsg').classList.add('neg')}};if(now)f();else saveT=setTimeout(f,250)}
+  load();
+  const S=()=>store.sessions[store.current];
+  const D=()=>S().draft;
+
+  function renderSessions(){
+    g('aSess').innerHTML=Object.values(store.sessions).map(s=>`<option value="${s.id}"${s.id===store.current?' selected':''}>${esc(s.name)}${s.player?' · '+esc(s.player):''} (${s.hands.length} manos)</option>`).join('');
+    g('aSessName').value=S().name;g('hHero').value=S().player||'';
+    g('aSB').value=S().sb;g('aBB').value=S().bb;
+  }
+  g('aSess').onchange=e=>{store.current=e.target.value;save();renderAll()};
+  g('aSessNew').onclick=()=>{const s=newSession('Sesión '+(Object.keys(store.sessions).length+1));Object.assign(s,{sb:S().sb,bb:S().bb,players:S().players,stack:S().stack});store.sessions[s.id]=s;store.current=s.id;save();renderAll();g('aSessName').select()};
+  g('aSessName').oninput=e=>{S().name=e.target.value||'Sin nombre';save();const o=g('aSess').selectedOptions[0];if(o)o.textContent=S().name+(S().player?' · '+S().player:'')+` (${S().hands.length} manos)`};
+  const twoStep=(btn,label,fn)=>{btn.onclick=()=>{if(btn.dataset.c){btn.dataset.c='';btn.textContent=label;fn()}else{btn.dataset.c='1';btn.textContent='Pulsa otra vez para confirmar';setTimeout(()=>{if(btn.dataset.c){btn.dataset.c='';btn.textContent=label}},3000)}}};
+  twoStep(g('aSessDel'),'Borrar',()=>{delete store.sessions[store.current];load();save(true);renderAll()});
+  addEventListener('storage',e=>{if(e.key===SKEY){const cur=store.current;load();if(store.sessions[cur])store.current=cur;renderAll()}});
+
+  // ---------- Entrada de la mano ----------
+  const BBv=()=>+S().bb>0?+S().bb:1;
+  const positions=()=>{const t=ADV.tablePositions(S().players),pre=t.slice(3),order=pre.concat(t.slice(0,3));return S().players===2?['BTN','BB']:order};
+  const posted=pos=>S().players===2?(pos==='BTN'?0.5:1):pos==='SB'?0.5:pos==='BB'?1:0;
+  const usedSet=()=>new Set(D().cards.filter(c=>c>=0));
+  const boardN=()=>D().cards.slice(2).filter(c=>c>=0).length;
+
+  function grid(){
+    const used=usedSet();let h='';
+    for(let s=0;s<4;s++)for(let r=12;r>=0;r--){const c=r*4+s;h+=`<button data-c="${c}" class="${s===1||s===2?'r':''}${used.has(c)?' used':''}" aria-label="${RK[r]}${SSYM[s]}">${RK[r]}${SSYM[s]}</button>`}
+    g('aGrid').innerHTML=h;
+  }
+  function slots(){
+    const cs=D().cards,next=cs.indexOf(-1);
+    g('aSlots').innerHTML=cs.map((c,i)=>(i===2?'<span class="sep"></span>':'')+`<button class="slot${c>=0?' f':''}${c>=0&&((c&3)===1||(c&3)===2)?' r':''}${i===next?' nx':''}" data-i="${i}" title="${c>=0?'Quitar carta':i<2?'Tu carta':'Board'}">${c>=0?RK[c>>2]+SSYM[c&3]:`<small>${i<2?'Tú':i<5?'Flop':i===5?'Turn':'River'}</small>`}</button>`).join('');
+  }
+  g('aGrid').onclick=e=>{const b=e.target.closest('button');if(!b||b.classList.contains('used'))return;const cs=D().cards,i=cs.indexOf(-1);if(i<0)return;
+    const prevBoard=boardN();cs[i]=+b.dataset.c;onStreet(prevBoard);syncType();changed()};
+  g('aSlots').onclick=e=>{const b=e.target.closest('.slot');if(!b)return;const i=+b.dataset.i,prev=boardN();D().cards[i]=-1;onStreet(prev);syncType();changed()};
+  const syncType=()=>{const cs=D().cards,t=c=>c>=0?RK[c>>2]+SUITC[c&3]:'';g('aType').value=(t(cs[0])+t(cs[1])+' '+cs.slice(2).map(t).join('')).trim()};
+  g('aType').oninput=e=>{
+    const toks=(e.target.value.match(/(10|[2-9tjqka])\s*[shdc♠♥♦♣]/gi)||[]).map(x=>ADV.parseCard(x.replace(/\s+/g,'')));
+    const prev=boardN(),cs=[-1,-1,-1,-1,-1,-1,-1],seen=new Set();let k=0;
+    for(const c of toks){if(c<0||seen.has(c)||k>6)continue;seen.add(c);cs[k++]=c}
+    D().cards=cs;onStreet(prev);changed(true)};
+  // Al cambiar de calle se ajustan las cantidades por defecto
+  function onStreet(prev){
+    const n=boardN(),d=D();if(prev===n)return;
+    if(prev===0&&n>=3){const bb=BBv(),o=d.opp,est=d.line==='tresBet'||d.line==='yo3bet'?9*(o+1)+1:d.line==='limp'?(o+1)+0.5:2.5*(o+1)+1;
+      if(!d.potEdited)d.pot=+(est*bb).toFixed(2);d.call=0}
+    else if(n>prev&&n>3)d.call=0;
+    if(n===0)prefill();
+  }
+  // Cantidades típicas según lo ocurrido antes que tú (2,5 bb de apertura, 3-bet a 9 bb, 4-bet a 22 bb)
+  function prefill(){
+    const d=D(),bb=BBv(),p=posted(d.pos),lim=d.pre==='limp'?Math.max(1,d.opp):0;
+    const raiseTo={subida:2.5,'3bet':9,'4bet':22}[d.pre]||0;
+    const mine=d.pre==='3bet'?2.5:d.pre==='4bet'?9:p;
+    const toCall=raiseTo?Math.max(0,raiseTo-mine):Math.max(0,1-p);
+    const pot=raiseTo?1.5-p+mine+raiseTo:1.5+lim;
+    d.call=+(toCall*bb).toFixed(2);d.pot=+(pot*bb).toFixed(2);d.potEdited=false;
+  }
+  function seg(id,items,cur,fn){
+    const el=g(id);el.innerHTML=items.map(([v,t])=>`<button data-v="${esc(v)}" class="${String(v)===String(cur)?'on':''}" aria-pressed="${String(v)===String(cur)}">${esc(t)}</button>`).join('');
+    el.onclick=e=>{const b=e.target.closest('button');if(b){fn(b.dataset.v);changed()}};
+  }
+  function controls(){
+    const d=D(),pre=boardN()===0,ps=positions();
+    if(!ps.includes(d.pos))d.pos=ps.includes('BTN')?'BTN':ps[0];
+    seg('aPlayers',[2,3,4,5,6,7,8,9].map(n=>[n,n===2?'HU':n+'']),S().players,v=>{S().players=+v;if(boardN()===0)prefill()});
+    seg('aPos',ps.map(p=>[p,S().players===2&&p==='BTN'?'BTN/SB':p]),d.pos,v=>{d.pos=v;if(boardN()===0)prefill()});
+    seg('aPre',[['nadie','Nadie ha entrado'],['limp','Limp'],['subida','Subida'],['3bet','3-bet'],['4bet','4-bet+']],d.pre,v=>{d.pre=v;prefill()});
+    seg('aLine',[['yoSubo','Yo subí'],['rivalSube','Rival subió'],['yo3bet','Yo hice 3-bet'],['tresBet','Rival hizo 3-bet'],['limp','Sin subidas']],d.line,v=>{d.line=v});
+    g('aPreG').hidden=!pre;g('aLineG').hidden=pre;
+    const quick=pre?[[1,'Pagar 1 bb'],[2.5,'2,5 bb'],[3,'3 bb'],[4,'4 bb']].map(([x,t])=>['p'+x,t]):[['0','Pasa'],['0.33','⅓'],['0.5','½'],['0.66','⅔'],['1','Bote'],['1.5','1,5x']];
+    seg('aQuick',quick,'',v=>{
+      const bb=BBv();
+      if(v[0]==='p'){const x=+v.slice(1);d.pre=x<=1?'limp':'subida';d.call=+(Math.max(0,x-posted(d.pos))*bb).toFixed(2);d.pot=+((1.5+(x>1?x:0)+(x<=1?Math.max(1,d.opp):0))*bb).toFixed(2);return}
+      const base=Math.max(0,(+d.pot||0)-(+d.call||0)),bet=ADV.roundChips(base*+v,bb);d.call=bet;d.pot=ADV.roundChips(base+bet,bb);d.potEdited=true});
+    seg('aOpp',[[1,'1'],[2,'2'],[3,'3'],[4,'4+']],d.opp,v=>{d.opp=+v});
+    // Perfiles: genéricos + jugadores de los historiales de esta sesión
+    const st=sessionStats(),names=Object.values(st).filter(x=>x.name!==S().player&&x.hands>=5).sort((a,b)=>b.hands-a.hands).slice(0,40);
+    g('aProf').innerHTML=Object.entries(ADV.PROFILES).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('')+
+      (names.length?`<optgroup label="Jugadores de tus historiales">${names.map(x=>`<option value="p:${esc(x.name)}">${esc(x.name)} · VPIP ${pc(x.vpipPct)} / PFR ${pc(x.pfrPct)} (${x.hands} manos)</option>`).join('')}</optgroup>`:'');
+    g('aProf').value=d.prof;if(g('aProf').value!==d.prof){d.prof='desconocido';g('aProf').value='desconocido'}
+    g('aPot').value=d.pot;g('aCall').value=d.call;g('aStack').value=d.stackNow!==''?d.stackNow:S().stack;
+  }
+  g('aProf').onchange=e=>{D().prof=e.target.value;changed()};
+  g('aPot').oninput=e=>{D().pot=e.target.value;D().potEdited=true;changed(true)};
+  g('aCall').oninput=e=>{D().call=e.target.value;changed(true)};
+  g('aStack').oninput=e=>{D().stackNow=e.target.value;S().stack=+e.target.value||S().stack;changed(true)};
+  g('aSB').oninput=e=>{S().sb=+e.target.value||0;save()};
+  g('aBB').oninput=e=>{const old=BBv();S().bb=+e.target.value||0;if(S().bb>0&&boardN()===0){prefill();if(D().stackNow==='')S().stack=+(S().stack/old*S().bb).toFixed(2)}changed()};
+
+  function newHandClick(){
+    const d=D();
+    // En la siguiente mano el botón avanza: tu posición pasa a la anterior en el orden de la mesa
+    const t=ADV.tablePositions(S().players),k=t.indexOf(d.pos);
+    S().draft=Object.assign(blankDraft(),{pos:k>=0?t[(k-1+t.length)%t.length]:d.pos,opp:1,prof:d.prof,line:d.line});
+    prefill();syncType();changed();g('aType').focus();
+  }
+  g('aClear').onclick=newHandClick;
+  addEventListener('keydown',e=>{const a=document.activeElement;if(e.key==='Escape'&&(a===document.body||g('asesor').contains(a)))newHandClick()});
+
+  // ---------- Recomendación ----------
+  let advT=null,last=null;
+  function profileValue(){
+    const v=D().prof;if(v&&v.startsWith('p:')){const st=sessionStats()[v.slice(2)];if(st)return HH.asProfile(st)}
+    return v||'desconocido';
+  }
+  function compute(){
+    const d=D(),cs=d.cards,hole=cs.slice(0,2),board=cs.slice(2).filter(c=>c>=0);
+    const rec=g('aRec');last=null;
+    if(hole.some(c=>c<0)){rec.className='rec fold';rec.textContent='Elige tus dos cartas';g('aWhy').innerHTML='<li>Pulsa dos cartas en la cuadrícula o escribe, por ejemplo, «AhKd».</li>';g('aFigs').innerHTML='';return}
+    if(board.length&&board.length<3){rec.className='rec fold';rec.textContent='Falta el flop';g('aWhy').innerHTML='<li>El board necesita 3, 4 o 5 cartas.</li>';g('aFigs').innerHTML='';return}
+    try{
+      const r=ADV.advise({hole,board,position:d.pos,players:S().players,bb:BBv(),pot:+d.pot||0,toCall:+d.call||0,stack:+(d.stackNow!==''?d.stackNow:S().stack)||100*BBv(),
+        opponents:d.opp,preflopAction:d.pre,limpers:d.pre==='limp'?d.opp:0,preflopLine:d.line,profile:profileValue()});
+      last=r;rec.className='rec '+r.action;rec.textContent=r.label;
+      const f=[];
+      if(r.eq!=null)f.push([pc(r.eq),'equidad']);
+      if(r.need!=null)f.push([pc(r.need),'necesitas (odds)']);
+      if(r.evCall!=null)f.push([(r.evCall>=0?'+':'')+fmt(r.evCall*BBv(),1),'EV de pagar (fichas)']);
+      if(r.p!=null)f.push(['top '+pc(r.p),'fuerza preflop']);
+      if(r.range!=null&&board.length)f.push(['top '+pc(r.range),'rango rival']);
+      if(r.sizing)f.push([r.sizing,'tamaño']);
+      g('aFigs').innerHTML=f.map(([n,t])=>`<div><span class="fig-n">${esc(n)}</span><small>${esc(t)}</small></div>`).join('');
+      g('aWhy').innerHTML=r.reasons.map(x=>`<li>${esc(x)}</li>`).join('');
+    }catch(e){rec.className='rec fold';rec.textContent='Revisa la entrada';g('aWhy').innerHTML=`<li>${esc(e.message)}</li>`;g('aFigs').innerHTML=''}
+  }
+  // Barra fija en el móvil con la recomendación siempre a la vista
+  const bar=()=>{const r=g('aRec');g('aBarT').textContent=r.textContent;g('aBarS').textContent=last&&last.eq!=null?'equidad '+pc(last.eq)+(last.need!=null?' · necesitas '+pc(last.need):''):last&&last.p!=null?'top '+pc(last.p):''};
+  g('aBar').onclick=()=>g('aRec').scrollIntoView({behavior:'smooth',block:'start'});
+  function changed(keepType){grid();slots();controls();if(!keepType)syncType();save();clearTimeout(advT);advT=setTimeout(()=>{compute();bar()},40)}
+  g('aSave').onclick=()=>{
+    if(!last){g('aSaved').textContent='Primero completa la mano.';return}
+    const d=D(),t=c=>RK[c>>2]+SSYM[c&3];
+    S().log.unshift({t:Date.now(),hole:d.cards.slice(0,2).map(t).join(''),board:d.cards.slice(2).filter(c=>c>=0).map(t).join(''),pos:d.pos,rec:last.label,eq:last.eq});
+    S().log=S().log.slice(0,500);save();renderLog();g('aSaved').textContent='Guardada.';setTimeout(()=>g('aSaved').textContent='',1500);
+  };
+  function renderLog(){
+    const L=S().log;g('aLog').innerHTML=L.length?L.slice(0,40).map(x=>`<li><span><b>${esc(x.hole)}</b> ${esc(x.board||'preflop')} · ${esc(x.pos)}</span><span>${esc(x.rec)}${x.eq!=null?' · '+pc(x.eq):''}</span></li>`).join(''):'<li class="note">Todavía no has guardado ninguna mano.</li>';
+  }
+
+  // ---------- Historiales ----------
+  let statsCache=null,statsKey='';
+  function prepHands(hands,player){
+    return hands.map(h=>{if(player&&h.heroCards&&!h.holes[player]&&h.players.some(p=>p.name===player)){const c=Object.assign({},h,{holes:Object.assign({},h.holes,{[player]:h.heroCards}),hero:player});return c}return h});
+  }
+  function scopeHands(){
+    const all=g('hAll').checked?Object.values(store.sessions):[S()];
+    const seen=new Set(),out=[];
+    for(const s of all)for(const h of prepHands(s.hands,s.player)){const k=h.site+':'+h.id;if(!seen.has(k)){seen.add(k);out.push(h)}}
+    return out;
+  }
+  function sessionStats(){
+    const hs=scopeHands(),key=store.current+'|'+g('hAll').checked+'|'+hs.length;
+    if(key!==statsKey){statsCache=HH.computeStats(hs);statsKey=key}
+    return statsCache;
+  }
+  async function readFiles(files){const out=[];for(const f of files)out.push(await f.text());return out}
+  g('hHero').oninput=e=>{S().player=e.target.value.trim();statsKey='';save();renderSessions();renderHistory()};
+  g('hAdd').onclick=async()=>{
+    const texts=[];if(g('hText').value.trim())texts.push(g('hText').value);
+    if(g('hFile').files.length)texts.push(...await readFiles(g('hFile').files));
+    if(!texts.length){g('hMsg').textContent='Pega un historial o elige archivos.';return}
+    const s=S(),have=new Set(s.hands.map(h=>h.site+':'+h.id));let add=0,dup=0;const kinds=new Set();
+    for(const t of texts){const r=HH.parse(t,{hero:s.player||null});if(r.kind)kinds.add(r.kind==='pokernow'?'PokerNow':'PokerStars');
+      for(const h of r.hands){const k=h.site+':'+h.id;if(have.has(k)){dup++;continue}have.add(k);s.hands.push(h);add++;if(!s.player&&h.hero)s.player=h.hero}}
+    g('hText').value='';g('hFile').value='';statsKey='';errCache.clear();save(true);
+    g('hMsg').textContent=kinds.size?`Importadas ${add} manos nuevas${dup?` (${dup} ya estaban)`:''} · formato ${[...kinds].join(' y ')}.`:'No reconozco el formato. Acepto texto de PokerStars/Home Games y el CSV de registro de PokerNow.';
+    renderSessions();renderAll();
+  };
+  g('hAll').onchange=()=>{statsKey='';renderHistory()};
+  g('hWho').onchange=()=>renderHistory(true);
+  g('hSev').onchange=()=>renderErrors();
+  // Errores: se calculan por tandas para no bloquear la página
+  const errCache=new Map();let errJob=0,errList=[];
+  function renderErrors(){
+    const sev=g('hSev').value,L=errList.filter(e=>!sev||(sev==='alta'?e.severity==='alta':e.severity!=='baja'));
+    g('hErrs').innerHTML=L.slice(0,300).map(e=>`<li><span class="sev ${e.severity}">${e.severity}</span><b>Mano ${esc(e.hand)}</b> · ${esc(e.street)} · ${esc(e.pos)} · ${esc(e.cards)}${e.board?' | '+esc(e.board):''}<br>${esc(e.msg)} Jugó: <b>${esc(e.actual)}</b>. Asesor: <b>${esc(e.advice)}</b>${e.lossBB!=null?` (≈${fmt(e.lossBB)} bb de EV)`:''}<details><summary>Razonamiento</summary><ul>${e.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul></details></li>`).join('')||'<li class="note">Sin errores claros en las manos analizadas.</li>';
+  }
+  function runErrors(hands,who,stats){
+    const job=++errJob;errList=[];let i=0;
+    const tick=()=>{if(job!==errJob)return;const t0=performance.now();
+      while(i<hands.length&&performance.now()-t0<30){const h=hands[i++],k=h.site+':'+h.id+'|'+who;
+        if(!errCache.has(k))errCache.set(k,HH.analyzeHand(h,stats,who));errList.push(...errCache.get(k))}
+      g('hErrN').textContent=i<hands.length?`Analizando ${i}/${hands.length} manos…`:`${errList.length} posibles errores en ${hands.length} manos`;
+      renderErrors();if(i<hands.length)setTimeout(tick,0)};
+    tick();
+  }
+  function renderHistory(keepWho){
+    const hands=scopeHands(),st=sessionStats(),rows=Object.values(st).sort((a,b)=>b.hands-a.hands),me=S().player;
+    if(!hands.length){g('hMsg').textContent=g('hMsg').textContent||'Aún no hay manos importadas en esta sesión.';g('hStats').innerHTML='';g('hPos').innerHTML='';g('hErrs').innerHTML='';g('hFigs').innerHTML='';g('hWho').innerHTML='';g('hErrN').textContent='';return}
+    const prev=g('hWho').value;
+    g('hWho').innerHTML=rows.map(r=>`<option${r.name===(keepWho?prev:me||prev)?' selected':''}>${esc(r.name)}</option>`).join('');
+    const who=g('hWho').value,w=st[who];
+    const af=x=>x===Infinity?'∞':fmt(x,1);
+    g('hStats').innerHTML='<tr><th>Jugador</th><th>Manos</th><th>VPIP</th><th>PFR</th><th>3-bet</th><th>AF</th><th>WTSD</th><th>W$SD</th><th>Neto (bb)</th><th>bb/100</th></tr>'+
+      rows.map(r=>`<tr class="${r.name===me?'me':''}"><td>${esc(r.name)}</td><td>${r.hands}</td><td>${pc(r.vpipPct)}</td><td>${pc(r.pfrPct)}</td><td>${r.threeOpp?pc(r.threeBet):'–'}</td><td>${af(r.af)}</td><td>${r.sawFlop?pc(r.wtsdPct):'–'}</td><td>${r.wtsd?pc(r.wsdPct):'–'}</td><td class="${r.netBB>0?'pos':r.netBB<0?'neg':''}">${fmt(r.netBB)}</td><td class="${r.bb100>0?'pos':r.bb100<0?'neg':''}">${fmt(r.bb100)}</td></tr>`).join('');
+    const order=['UTG','UTG+1','UTG+2','MP','HJ','CO','BTN','SB','BB'];
+    g('hPos').innerHTML='<tr><th>Posición</th><th>Manos</th><th>Neto (bb)</th><th>bb/100</th></tr>'+order.filter(p=>w&&w.byPos[p]).map(p=>{const x=w.byPos[p],b=x.netBB/x.hands*100;return`<tr><td>${p}</td><td>${x.hands}</td><td class="${x.netBB>0?'pos':x.netBB<0?'neg':''}">${fmt(x.netBB)}</td><td class="${b>0?'pos':b<0?'neg':''}">${fmt(b)}</td></tr>`}).join('');
+    g('hFigs').innerHTML=[[hands.length,'manos'],[rows.length,'jugadores'],[w?fmt(w.bb100):'–','bb/100 de '+who],[w?pc(w.vpipPct)+' / '+pc(w.pfrPct):'–','VPIP / PFR de '+who]].map(([n,t])=>`<div><span class="fig-n">${esc(n)}</span><small>${esc(t)}</small></div>`).join('');
+    if(g('hMsg').textContent.startsWith('Aún no'))g('hMsg').textContent=`${hands.length} manos en ${g('hAll').checked?'todas las sesiones':'esta sesión'}.`;
+    runErrors(hands,who,st);
+  }
+  g('hExport').onclick=()=>{const s=S(),b=new Blob([JSON.stringify({tipo:'sesion-asesor-poker',version:1,sesion:s},null,1)],{type:'application/json'}),a=document.createElement('a');
+    a.href=URL.createObjectURL(b);a.download=(s.name||'sesion').replace(/[^\w.-]+/g,'_')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+  g('hImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;
+    try{const j=JSON.parse(await f.text()),s=j.sesion||j;if(!s||!Array.isArray(s.hands))throw 0;s.id=uid();s.draft=Object.assign(blankDraft(),s.draft||{});s.log=s.log||[];store.sessions[s.id]=s;store.current=s.id;save(true);g('hMsg').textContent=`Sesión «${s.name}» importada con ${s.hands.length} manos.`;renderAll()}
+    catch(err){g('hMsg').textContent='Ese archivo no es una sesión exportada desde aquí.'}e.target.value=''};
+  twoStep(g('hClear'),'Vaciar manos de la sesión',()=>{S().hands=[];statsKey='';errCache.clear();save(true);g('hMsg').textContent='Manos borradas de esta sesión.';renderAll()});
+
+  function renderAll(){statsKey='';renderSessions();if(boardN()===0&&D().call==='')prefill();changed();renderLog();renderHistory()}
+  renderAll();
+})();
 huScore();
 }</script></body></html>
