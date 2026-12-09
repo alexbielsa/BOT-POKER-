@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa de bots Hold'em</title>
+<meta name="claude:search" content="Simulador de Texas Hold'em No Limit 6-max en el que un bot autónomo juega contra cinco bots rivales con fichas ficticias. Muestra una mesa de fieltro verde con cartas, fichas y el razonamiento del bot en cada jugada; incluye un reto heads-up para que una persona juegue contra el bot con marcador estadístico, un solver CFR que da la estrategia base tipo GTO y desvíos explotativos según el rival; permite simular miles de manos con un límite de pérdida diario, ver la gráfica de ganancias y estadísticas, y optimizar los parámetros del bot. Similar a un banco de pruebas o entrenador de bots de póquer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool with a game at its heart: calm, exact, a little card-room swagger
+   IDEA a real card-room table and the floor manager's score sheet beside it
+   PICTURE the live 6-max table: felt, rail, cards, chips, and the bot's thinking next to it
+   COLOUR felt green ground band, near-black rail, chip red accent for your bot, ivory cards
+   TYPE Barlow Condensed 700 for titles and figures + Barlow for text
+   LAYOUT felt band full width (table left, thinking right; stacked on phone), then white score sheet bands */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c110f);--ink:light-dark(#121614,#e8eee9);--mute:light-dark(#56635c,#9caba2);--line:light-dark(#dde4df,#25302b);--panel:light-dark(#f2f6f3,#141c18);--red:light-dark(#c62d26,#ff5a4f);--felt:#0f6440;--felt2:#083b25;--rail:#1c1512;--on:#eef4ee}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);text-wrap:balance;margin-bottom:10px}
+h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.felt{background:radial-gradient(120% 90% at 35% 40%,#13784c,var(--felt) 45%,var(--felt2));color:var(--on)}
+.felt .sub{color:#bcd5c4;margin:8px 0 22px}
+.stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:stretch}
+.tbl{position:relative;aspect-ratio:16/10.5;width:100%}
+.oval{position:absolute;inset:9% 7%;border-radius:999px;background:radial-gradient(70% 70% at 50% 40%,#1a8a58,#0c5a37 70%,#094a2d);border:clamp(10px,1.6vw,18px) solid var(--rail);box-shadow:0 14px 0 -4px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.07),inset 0 10px 30px rgba(0,0,0,.35)}
+.mid{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);text-align:center;display:grid;gap:8px;justify-items:center}
+.pot{font-family:"Barlow Condensed";font-size:20px;font-weight:700;background:rgba(0,0,0,.28);padding:2px 12px;border-radius:99px;white-space:nowrap}
+.cards{display:flex;gap:4px;justify-content:center;min-height:calc(var(--cw)*1.4)}
+.cd{--cw:clamp(26px,3.6vw,40px);width:var(--cw);height:calc(var(--cw)*1.4);background:linear-gradient(#fffefa,#ece8dc);border-radius:5px;color:#16181a;display:grid;place-items:center;font:700 clamp(13px,1.7vw,18px)/1 Barlow,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.cd.r{color:#c1272d}
+.cd.bk{background:repeating-linear-gradient(45deg,#b52a2f 0 4px,#8d1c22 4px 8px);border:2px solid #f4f0e6}
+.board .cd{--cw:clamp(30px,4.6vw,52px);font-size:clamp(14px,2vw,22px)}
+.board{--cw:clamp(30px,4.6vw,52px)}
+.seat{position:absolute;transform:translate(-50%,-50%);width:clamp(84px,19%,140px);text-align:center;transition:opacity .2s}
+.seat .cards{--cw:clamp(26px,3.6vw,40px)}
+.plate{margin-top:-6px;background:var(--rail);border:2px solid #3a2e28;border-radius:10px;padding:3px 6px;position:relative}
+.plate b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate span{font-family:"Barlow Condensed";font-size:17px;font-weight:700}
+.seat.me .plate{border-color:var(--red)}
+.seat.turn .plate{box-shadow:0 0 0 3px #f6f1e4}
+.seat.out{opacity:.4}
+.act{font-size:13px;min-height:20px;color:#d8e8dc;white-space:nowrap}
+.act.hn{color:#fff;font-weight:600}
+.chip{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;font:700 15px/1 "Barlow Condensed";white-space:nowrap}
+.chip i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#d0342c 31% 62%,#fff 63% 70%,#d0342c 71%);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.dealer{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#f6f1e4;color:#111;font:700 13px/24px Barlow;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.4);transition:left .4s,top .4s}
+.think{background:rgba(0,0,0,.26);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.strat{display:inline-block;margin-top:4px;background:#f6f1e4;color:#111;font:700 17px/1.2 Barlow,sans-serif;padding:5px 12px;border-radius:99px}
+.strat.x{background:#ffd0ca;color:#7a1410}
+.think .q{font-size:13px;color:#bcd5c4}
+.why{font-size:clamp(18px,1.8vw,22px);line-height:1.3;font-weight:500;min-height:3.9em}
+.mine{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.log{list-style:none;margin:0;padding:0;font-size:14px;max-height:220px;overflow:auto;border-top:1px solid rgba(255,255,255,.15)}
+.log li{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.log li.me{color:#ffd2cc}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.felt button.pri{background:#f6f1e4;border-color:#f6f1e4;color:#111}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.felt select{background:#0b3d27;color:var(--on);border-color:#2f7a56}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.ctr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-items:end;margin:18px 0}
+.ctr input{width:100%}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 18px}
+.prog i{display:block;height:100%;width:0;background:var(--red)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:22px}
+.figs div{background:var(--bg);padding:14px 16px}
+.fig-n{font-size:clamp(28px,3.4vw,40px);display:block;white-space:nowrap}
+.figs small{color:var(--mute);font-size:14px}
+.pos{color:light-dark(#137a47,#4fd08e)}.neg{color:var(--red)}
+.fig{position:relative;min-height:340px;margin-bottom:22px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:14px}
+th:first-child,td:first-child{text-align:left}
+td small{color:var(--mute);display:block;font-size:13px;white-space:normal}
+tr.me td{background:color-mix(in srgb,var(--red) 9%,transparent)}
+tr.best td{font-weight:600}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 4.5em;gap:2px 12px;align-items:center;margin-bottom:12px}
+.sl span{font-size:13px;color:var(--mute);grid-column:1/-1}
+.sl output{font:700 20px "Barlow Condensed";text-align:right;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.chk{display:flex;gap:10px;align-items:center;font-size:16px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.note{font-size:14px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:22px 32px}
+.cols p{font-size:16px}
+.rv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
+.sv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:18px}
+.bars{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:2px;height:220px;align-items:stretch}
+.bars div{display:flex;flex-direction:column-reverse;border-radius:3px;overflow:hidden}
+.bars i{display:block}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0 10px}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.mx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:24px 40px;margin-top:20px}
+.mx p{font-size:16px}
+.eq{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;background:var(--panel);padding:1px 6px;border-radius:5px}
+@media(max-width:820px){.sv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.stage,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tbl{aspect-ratio:4/5}.seat{width:27%}table{font-size:13px}th,td{padding:7px 5px}.why{min-height:0}}
+.hu-band{background:var(--panel)}
+.hu{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:16px}
+.hut{background:radial-gradient(90% 80% at 50% 45%,#1a8a58,#0c5a37 70%,#094a2d);border:14px solid var(--rail);border-radius:36px;padding:18px;color:var(--on);display:grid;gap:14px;justify-items:center}
+.huseat{display:grid;gap:4px;justify-items:center;width:min(220px,70%);text-align:center}
+.huseat .plate{width:100%;margin:0}
+.huseat.me .plate{border-color:#ff5a4f}
+.huseat .cards{--cw:clamp(36px,6vw,52px)}
+.huseat .cd{--cw:clamp(36px,6vw,52px);font-size:clamp(15px,2.2vw,22px)}
+.humid{display:grid;gap:8px;justify-items:center;min-height:110px}
+.hubets{font:700 16px/1 "Barlow Condensed";color:#d8e8dc;min-height:16px}
+.humsg{font-size:17px;font-weight:500;text-align:center;min-height:2.6em;max-width:40ch}
+.huact{display:grid;gap:10px;width:100%;max-width:460px}
+.huact>button{width:100%}
+.huact{grid-template-columns:1fr 1fr}
+.hur,.huact .row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 5.5em auto;gap:8px;align-items:center}
+.huact .row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hut input[type=number]{background:#0b3d27;color:var(--on);border-color:#2f7a56;width:100%}
+.hut button.pri{background:#f6f1e4;border-color:#f6f1e4;color:#111}
+.hulog{border-color:var(--line);max-height:300px;margin:14px 0}
+.hulog li{border-color:var(--line)}
+.hulog li b{font-weight:600}
+@media(max-width:820px){.hu{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.dealer,.seat{transition:none}}
+</style></head>
+<body>
+<header class="band felt"><div class="wrap">
+  <h1>Mesa de bots: NL Hold'em 6-max</h1>
+  <p class="sub">Tu bot (rojo) juega solo contra cinco bots rivales. Fichas ficticias, ciegas 1/2 y 100 ciegas grandes al empezar cada mano.</p>
+  <div class="stage">
+    <div class="tbl" id="tbl"><div class="oval"></div><div class="mid"><div class="cards board" id="board"></div><div class="pot" id="pot">Bote 0</div></div></div>
+    <aside class="think">
+      <div><div class="q">Estrategia elegida</div><div class="strat" id="strat">Rangos preflop</div></div>
+      <div><div class="q">Lo que piensa tu bot</div><div class="why" id="why">Pulsa «Nueva mano» o deja el modo automático.</div></div>
+      <div class="mine" id="mine"></div>
+      <div class="row"><button class="pri" id="bNew">Nueva mano</button><button id="bAuto">Automático</button>
+        <label style="grid-auto-flow:column;align-items:center;gap:8px">Ritmo <select id="spd"><option value="1100">Lento</option><option value="650" selected>Normal</option><option value="250">Rápido</option></select></label></div>
+      <ul class="log" id="log"></ul>
+    </aside>
+  </div>
+  <div class="rv" id="rivals"></div>
+</div></header>

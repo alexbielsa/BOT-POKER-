@@ -1,0 +1,110 @@
+
+<section class="band hu-band" id="reto"><div class="wrap">
+  <h2>Reto heads-up: tú contra el bot</h2>
+  <p>Una persona juega contra el bot, 1 contra 1, con ciegas 1/2 y 100 bb al empezar cada mano. El bot juega con los dos solvers (preflop y postflop) y no ve tus cartas. El marcador se guarda en este navegador, así que podéis jugar en varias sesiones.</p>
+  <div class="hu">
+    <div class="hut">
+      <div class="huseat" id="huBot"><div class="cards"></div><div class="plate"><b>Bot</b><span>200</span></div><div class="act"></div></div>
+      <div class="humid"><div class="cards board" id="huBoard"></div><div class="pot" id="huPot">Bote 0</div><div class="hubets" id="huBets"></div></div>
+      <div class="huseat me" id="huYou"><div class="act"></div><div class="plate"><b>Tú</b><span>200</span></div><div class="cards"></div></div>
+      <div class="humsg" id="huMsg">Pulsa «Repartir» para empezar.</div>
+      <div class="huact" id="huAct">
+        <button id="hF">Retirarse</button><button id="hC">Pasar</button>
+        <div class="hur"><input type="range" id="hR" min="0" max="200" value="0"><input type="number" id="hRn" min="0" max="200"><button id="hRb" class="pri">Subir</button></div>
+        <div class="row"><button id="hH">½ bote</button><button id="hP">Bote</button><button id="hA">All-in</button></div>
+      </div>
+      <div class="row" style="justify-content:center"><button class="pri" id="hDeal">Repartir</button></div>
+    </div>
+    <div class="hus">
+      <h3 id="huVerdict">Aún no hay manos jugadas</h3>
+      <p class="note" id="huVnote">Con pocas manos manda la suerte. El marcador dice cuándo el resultado ya es estadísticamente significativo.</p>
+      <div class="figs" id="huFigs"></div>
+      <label>Estilo del bot<select id="huMode"><option value="gto">GTO puro (no se adapta a ti)</option><option value="exp">GTO + explotación (se adapta a ti tras 40 manos)</option></select></label>
+      <ul class="log hulog" id="huLog"></ul>
+      <div class="row"><button id="huReset">Reiniciar marcador</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="finding">Simulando la primera sesión…</h2>
+  <p class="note" id="findNote">Cada día el bot juega hasta las manos indicadas, salvo que toque el límite de pérdida: entonces se levanta de la mesa hasta el día siguiente.</p>
+  <div class="ctr">
+    <label>Manos a simular<input type="number" id="nH" min="500" max="100000" step="500" value="5000"></label>
+    <label>Manos por día<input type="number" id="nD" min="50" max="20000" step="50" value="500"></label>
+    <label>Límite de pérdida diario (bb)<input type="number" id="lim" min="0" max="2000" step="10" value="150"></label>
+    <label>Semilla de barajado<input type="number" id="seed" min="1" max="999999" value="42"></label>
+    <button class="pri" id="bRun">Simular sesión</button>
+  </div>
+  <div class="prog"><i id="pg"></i></div>
+  <div class="figs" id="figs"></div>
+  <h3>Ganancia acumulada en ciegas grandes</h3>
+  <p class="note">Los puntos rojos marcan los días en que saltó el límite de pérdida.</p>
+  <div class="fig"><svg id="chart" role="img" aria-label="Ganancia acumulada de cada bot"></svg></div>
+  <h3>Resultado por estrategia de tu bot</h3>
+  <p class="note">Cada mano cuenta para la última estrategia que usó tu bot después del flop. Las filas no son comparables entre sí: explotar al maníaco implica botes grandes contra el rival más agresivo.</p>
+  <div class="scroll"><table id="bystrat"></table></div>
+  <h3 style="margin-top:22px">Estadísticas por bot</h3>
+  <div class="scroll"><table id="stats"></table></div>
+  <p class="note">bb/100: ciegas grandes ganadas cada 100 manos. VPIP: % de manos en que mete dinero voluntariamente. PFR: % en que sube preflop. AF: apuestas y subidas por cada pago después del flop. W$SD: % de showdowns ganados.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>El solver polariza: apuesta con lo mejor y con faroles, pasa con lo medio</h2>
+  <p>Estrategia base calculada en tu navegador con CFR+ (<span id="svIt">…</span> iteraciones) sobre un juego abstracto heads-up: cada jugador tiene una fuerza de 1 a 25 según su equidad, bote 1, apuestas del 33%, 75% o 125% (overbet) y una subida a 3x. En botes de dos jugadores tu bot parte de esta estrategia mixta y se desvía cuando detecta un fallo claro del rival.</p>
+  <div class="sv">
+    <div><h3>Primero en hablar, sin apuestas</h3><div class="leg"><span style="--c:#9aa59f">Pasar</span><span style="--c:#efb1ab">Apostar 33%</span><span style="--c:#e0675e">Apostar 75%</span><span style="--c:#9b1c16">Apostar 125%</span></div><div class="bars" id="sv1"></div><div class="ax"><span>Fuerza 1 (peor)</span><span>25 (mejor)</span></div></div>
+    <div><h3>Ante una apuesta del 75% del bote</h3><div class="leg"><span style="--c:#9aa59f">Retirarse</span><span style="--c:#3d7f5c">Pagar</span><span style="--c:#c62d26">Subir</span></div><div class="bars" id="sv2"></div><div class="ax"><span>Fuerza 1 (peor)</span><span>25 (mejor)</span></div></div>
+  </div>
+  <p class="note" style="margin-top:14px">Desvíos que aplica: contra un calling station no farolea y apuesta más por valor; contra un nit farolea más y se retira ante sus apuestas; contra un maníaco paga más y apuesta fuerte con sus mejores manos. Necesita 40 manos del rival para clasificarlo.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Ajustes de tu bot</h2>
+    <p>Los cambios se aplican al momento en la mesa y en la próxima simulación.</p>
+    <div id="sliders"></div>
+    <label class="chk"><input type="checkbox" id="pModel" checked> Modelar a los rivales con sus estadísticas</label>
+    <label class="chk"><input type="checkbox" id="pSolver" checked> Usar el solver como base en botes heads-up</label>
+    <div class="row" style="margin-top:8px"><button id="bReset">Volver a los valores de partida</button></div>
+  </div>
+  <div>
+    <h2>Optimizar parámetros</h2>
+    <p>Prueba variantes de tu bot con las mismas cartas para todas (mismo barajado), así la diferencia viene de la estrategia y no de la suerte. Sin límite de pérdida durante las pruebas.</p>
+    <div class="ctr">
+      <label>Manos por prueba<input type="number" id="oH" min="500" max="50000" step="500" value="5000"></label>
+      <label>Variantes<input type="number" id="oN" min="2" max="30" value="8"></label>
+      <button class="pri" id="bOpt">Optimizar</button>
+    </div>
+    <div class="prog"><i id="pg2"></i></div>
+    <div class="scroll"><table id="opt"></table></div>
+    <p class="note" id="optNote">Aún no has optimizado. Cada variante cambia al azar rangos, agresividad, farol, tamaño de apuesta y desvío explotativo alrededor de tus ajustes actuales.</p>
+    <div class="row"><button id="bApply" disabled>Aplicar la mejor variante</button></div>
+  </div>
+</div></section>
+
+
+<section class="band"><div class="wrap">
+  <h2>La matemática del bot</h2>
+  <p>El póquer es un juego de decisiones con información incompleta: cada decisión vale lo que vale su esperanza matemática (EV). Estas son las ocho piezas que usa tu bot, en el orden en que entran en juego.</p>
+  <div class="mx">
+    <div><h3>1. Combinaciones y rangos</h3><p>Hay C(52,2) = 1.326 manos iniciales: 6 combinaciones de cada pareja, 4 de cada mano del mismo palo y 12 de cada mano de distinto palo. El bot ordena las 169 clases por equidad y piensa en «top X%» de esas 1.326. Abrir el 15% desde UTG son unas 200 combinaciones.</p></div>
+    <div><h3>2. Equidad por Monte Carlo</h3><p>Equidad e = probabilidad de ganar el bote si se llega al showdown. El bot reparte al azar N finales posibles (cartas del rival según su rango y cartas comunes que faltan) y cuenta: <span class="eq">e ≈ victorias / N</span>. El error es √(e(1−e)/N): con N = 250 y e = 50%, ±3 puntos.</p></div>
+    <div><h3>3. Odds del bote y EV de pagar</h3><p>Si el bote ya tiene P (con la apuesta rival) y pagas a: <span class="eq">EV = e·P − (1−e)·a</span>. Pagar es rentable si <span class="eq">e &gt; a / (P + a)</span>. Ejemplo: bote 100, pagas 50, necesitas 50/150 = 33%.</p></div>
+    <div><h3>4. Modelado bayesiano sencillo</h3><p>Si un rival juega el 10% de sus manos (VPIP), sus cartas salen del top 10%, no de cualquier mano. El bot actualiza ese rango con lo que observa y recalcula su equidad contra él. Con 40 manos el VPIP observado aún tiene un error de unos ±10 puntos.</p></div>
+    <div><h3>5. Equilibrio de Nash (GTO)</h3><p>Un par de estrategias en el que ningún jugador gana cambiando solo la suya. En póquer de dos jugadores, jugar el equilibrio garantiza no perder en promedio contra nadie. Se basa en la indiferencia: si apuestas b en un bote P, el rival debe defender <span class="eq">P/(P+b)</span> de sus manos y tus faroles deben ser <span class="eq">b/(P+2b)</span> de tus apuestas. Para el 75%: defender el 57% y farolear el 30%. Para el 125%: 44% y 36%.</p></div>
+    <div><h3>6. El solver: CFR+</h3><p>Minimización del arrepentimiento contrafactual. En cada situación y fuerza, el arrepentimiento de una acción acumula lo que habría ganado con ella menos lo que ganó: <span class="eq">R(a) ← max(0, R(a) + v(a) − v(σ))</span>. La siguiente estrategia juega cada acción en proporción a su arrepentimiento positivo, y la media de todas converge al equilibrio de Nash. Aquí son 2.000 iteraciones sobre el juego postflop de 25 niveles. En heads-up hay un segundo solver preflop: 20 grupos de manos, una matriz de equidades entre grupos calculada por Monte Carlo y las acciones retirarse, limp, subir a 2,5 bb, 3-bet a 9 bb y all-in. Supone que tras el flop cada mano realiza toda su equidad.</p></div>
+    <div><h3>7. Explotación</h3><p>El equilibrio no es lo que más gana contra un rival que comete errores. Un farol de b en un bote P gana si el rival se retira más de <span class="eq">b/(P+b)</span> de las veces. Un calling station se retira menos, así que no se le farolea y se le apuesta más por valor; contra un nit es al revés. El control «Desvío explotativo» decide cuánto pesa esta idea frente al equilibrio.</p></div>
+    <div><h3>8. Varianza: por qué «imbatible» no existe</h3><p>Cada mano de tu bot tiene una desviación típica de unas 13 bb. El margen al 95% tras n manos es <span class="eq">1,96·13·100/√n</span> bb/100: ±26 con 1.000 manos y ±4 con 40.000. Separar dos estrategias que difieren en 5 bb/100 exige unas 250.000 manos. Un bot óptimo pierde días enteros por pura suerte, y el límite de pérdida no cambia la EV de cada mano: solo acota cuánto se pierde en un día.</p></div>
+  </div>
+</div></section>
+<section class="band alt"><div class="wrap">
+  <h2>Cómo decide tu bot</h2>
+  <div class="cols">
+    <div><h3>Antes del flop</h3><p>Ordena las 169 manos iniciales por su equidad contra una y tres manos al azar. Abre el top 15% desde UTG y hasta el 45% desde el botón, hace 3-bet con el 4–5% mejor y defiende la ciega grande más ancho porque paga menos.</p></div>
+    <div><h3>Después del flop</h3><p>Calcula su equidad simulando cientos de finales posibles de la mano (Monte Carlo) contra el rango probable de cada rival. Con un solo rival la convierte en fuerza de 1 a 25 y juega la estrategia del solver; con varios rivales compara la equidad con las odds del bote.</p></div>
+    <div><h3>Rivales</h3><p>Tras 40 manos usa el VPIP y el PFR de cada rival para estrecharle el rango: un rival que solo juega el 10% de manos tiene cartas mejores cuando apuesta. Contra quien sube mucho, paga y vuelve a subir más ancho.</p></div>
+    <div><h3>Límite de pérdida</h3><p>Al terminar cada mano suma el resultado del día. Si la pérdida alcanza el límite, deja de jugar hasta el día siguiente. Como se comprueba al final de la mano, un día puede cerrar algo por encima del límite (hasta 100 bb más).</p></div>
+  </div>
+  <p class="note" style="margin-top:18px">Supuestos de esta versión: mesa de 6 fija, sin rake, cada jugador empieza la mano con 100 bb (recarga automática) y los rivales son bots sencillos por reglas. Todo ocurre en tu navegador con fichas ficticias; no se conecta a ninguna sala de póquer.</p>
+</div></section>

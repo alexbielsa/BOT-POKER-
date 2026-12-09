@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mesa de bots Hold'em</title>
+<meta name="claude:search" content="Simulador de Texas Hold'em No Limit 6-max en el que un bot autónomo juega contra cinco bots rivales con fichas ficticias. Muestra una mesa de fieltro verde con cartas, fichas y el razonamiento del bot en cada jugada; incluye un reto heads-up para que una persona juegue contra el bot con marcador estadístico, un solver CFR que da la estrategia base tipo GTO y desvíos explotativos según el rival; permite simular miles de manos con un límite de pérdida diario, ver la gráfica de ganancias y estadísticas, y optimizar los parámetros del bot. Similar a un banco de pruebas o entrenador de bots de póquer.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool with a game at its heart: calm, exact, a little card-room swagger
+   IDEA a real card-room table and the floor manager's score sheet beside it
+   PICTURE the live 6-max table: felt, rail, cards, chips, and the bot's thinking next to it
+   COLOUR felt green ground band, near-black rail, chip red accent for your bot, ivory cards
+   TYPE Barlow Condensed 700 for titles and figures + Barlow for text
+   LAYOUT felt band full width (table left, thinking right; stacked on phone), then white score sheet bands */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c110f);--ink:light-dark(#121614,#e8eee9);--mute:light-dark(#56635c,#9caba2);--line:light-dark(#dde4df,#25302b);--panel:light-dark(#f2f6f3,#141c18);--red:light-dark(#c62d26,#ff5a4f);--felt:#0f6440;--felt2:#083b25;--rail:#1c1512;--on:#eef4ee}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.fig-n{font-family:"Barlow Condensed",Barlow,sans-serif;font-weight:700;letter-spacing:-.01em;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4.4vw,48px);text-wrap:balance}
+h2{font-size:clamp(28px,3.4vw,40px);text-wrap:balance;margin-bottom:10px}
+h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 10px;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.felt{background:radial-gradient(120% 90% at 35% 40%,#13784c,var(--felt) 45%,var(--felt2));color:var(--on)}
+.felt .sub{color:#bcd5c4;margin:8px 0 22px}
+.stage{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:stretch}
+.tbl{position:relative;aspect-ratio:16/10.5;width:100%}
+.oval{position:absolute;inset:9% 7%;border-radius:999px;background:radial-gradient(70% 70% at 50% 40%,#1a8a58,#0c5a37 70%,#094a2d);border:clamp(10px,1.6vw,18px) solid var(--rail);box-shadow:0 14px 0 -4px rgba(0,0,0,.35),inset 0 0 0 2px rgba(255,255,255,.07),inset 0 10px 30px rgba(0,0,0,.35)}
+.mid{position:absolute;left:50%;top:47%;transform:translate(-50%,-50%);text-align:center;display:grid;gap:8px;justify-items:center}
+.pot{font-family:"Barlow Condensed";font-size:20px;font-weight:700;background:rgba(0,0,0,.28);padding:2px 12px;border-radius:99px;white-space:nowrap}
+.cards{display:flex;gap:4px;justify-content:center;min-height:calc(var(--cw)*1.4)}
+.cd{--cw:clamp(26px,3.6vw,40px);width:var(--cw);height:calc(var(--cw)*1.4);background:linear-gradient(#fffefa,#ece8dc);border-radius:5px;color:#16181a;display:grid;place-items:center;font:700 clamp(13px,1.7vw,18px)/1 Barlow,sans-serif;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.cd.r{color:#c1272d}
+.cd.bk{background:repeating-linear-gradient(45deg,#b52a2f 0 4px,#8d1c22 4px 8px);border:2px solid #f4f0e6}
+.board .cd{--cw:clamp(30px,4.6vw,52px);font-size:clamp(14px,2vw,22px)}
+.board{--cw:clamp(30px,4.6vw,52px)}
+.seat{position:absolute;transform:translate(-50%,-50%);width:clamp(84px,19%,140px);text-align:center;transition:opacity .2s}
+.seat .cards{--cw:clamp(26px,3.6vw,40px)}
+.plate{margin-top:-6px;background:var(--rail);border:2px solid #3a2e28;border-radius:10px;padding:3px 6px;position:relative}
+.plate b{display:block;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plate span{font-family:"Barlow Condensed";font-size:17px;font-weight:700}
+.seat.me .plate{border-color:var(--red)}
+.seat.turn .plate{box-shadow:0 0 0 3px #f6f1e4}
+.seat.out{opacity:.4}
+.act{font-size:13px;min-height:20px;color:#d8e8dc;white-space:nowrap}
+.act.hn{color:#fff;font-weight:600}
+.chip{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;font:700 15px/1 "Barlow Condensed";white-space:nowrap}
+.chip i{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle,#fff 0 30%,#d0342c 31% 62%,#fff 63% 70%,#d0342c 71%);box-shadow:0 2px 0 rgba(0,0,0,.4)}
+.dealer{position:absolute;transform:translate(-50%,-50%);width:24px;height:24px;border-radius:50%;background:#f6f1e4;color:#111;font:700 13px/24px Barlow;text-align:center;box-shadow:0 2px 0 rgba(0,0,0,.4);transition:left .4s,top .4s}
+.think{background:rgba(0,0,0,.26);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:12px}
+.strat{display:inline-block;margin-top:4px;background:#f6f1e4;color:#111;font:700 17px/1.2 Barlow,sans-serif;padding:5px 12px;border-radius:99px}
+.strat.x{background:#ffd0ca;color:#7a1410}
+.think .q{font-size:13px;color:#bcd5c4}
+.why{font-size:clamp(18px,1.8vw,22px);line-height:1.3;font-weight:500;min-height:3.9em}
+.mine{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.log{list-style:none;margin:0;padding:0;font-size:14px;max-height:220px;overflow:auto;border-top:1px solid rgba(255,255,255,.15)}
+.log li{padding:5px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.log li.me{color:#ffd2cc}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+button.pri{background:var(--red);border-color:var(--red);color:#fff}
+.felt button.pri{background:#f6f1e4;border-color:#f6f1e4;color:#111}
+button:disabled{opacity:.5;cursor:wait}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+select,input[type=number]{font:16px Barlow,sans-serif;min-height:44px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.felt select{background:#0b3d27;color:var(--on);border-color:#2f7a56}
+label{display:grid;gap:4px;font-size:14px;font-weight:500}
+.ctr{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-items:end;margin:18px 0}
+.ctr input{width:100%}
+.prog{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:4px 0 18px}
+.prog i{display:block;height:100%;width:0;background:var(--red)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:22px}
+.figs div{background:var(--bg);padding:14px 16px}
+.fig-n{font-size:clamp(28px,3.4vw,40px);display:block;white-space:nowrap}
+.figs small{color:var(--mute);font-size:14px}
+.pos{color:light-dark(#137a47,#4fd08e)}.neg{color:var(--red)}
+.fig{position:relative;min-height:340px;margin-bottom:22px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Barlow,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:14px}
+th:first-child,td:first-child{text-align:left}
+td small{color:var(--mute);display:block;font-size:13px;white-space:normal}
+tr.me td{background:color-mix(in srgb,var(--red) 9%,transparent)}
+tr.best td{font-weight:600}
+.alt{background:var(--panel)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px)}
+.sl{display:grid;grid-template-columns:minmax(0,1fr) 4.5em;gap:2px 12px;align-items:center;margin-bottom:12px}
+.sl span{font-size:13px;color:var(--mute);grid-column:1/-1}
+.sl output{font:700 20px "Barlow Condensed";text-align:right;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.chk{display:flex;gap:10px;align-items:center;font-size:16px;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--red)}
+.note{font-size:14px;color:var(--mute)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:22px 32px}
+.cols p{font-size:16px}
+.rv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
+.sv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:18px}
+.bars{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:2px;height:220px;align-items:stretch}
+.bars div{display:flex;flex-direction:column-reverse;border-radius:3px;overflow:hidden}
+.bars i{display:block}
+.ax{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:6px 0 10px}
+.leg span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.mx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:24px 40px;margin-top:20px}
+.mx p{font-size:16px}
+.eq{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px;background:var(--panel);padding:1px 6px;border-radius:5px}
+@media(max-width:820px){.sv{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:820px){.stage,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tbl{aspect-ratio:4/5}.seat{width:27%}table{font-size:13px}th,td{padding:7px 5px}.why{min-height:0}}
+.hu-band{background:var(--panel)}
+.hu{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);margin-top:16px}
+.hut{background:radial-gradient(90% 80% at 50% 45%,#1a8a58,#0c5a37 70%,#094a2d);border:14px solid var(--rail);border-radius:36px;padding:18px;color:var(--on);display:grid;gap:14px;justify-items:center}
+.huseat{display:grid;gap:4px;justify-items:center;width:min(220px,70%);text-align:center}
+.huseat .plate{width:100%;margin:0}
+.huseat.me .plate{border-color:#ff5a4f}
+.huseat .cards{--cw:clamp(36px,6vw,52px)}
+.huseat .cd{--cw:clamp(36px,6vw,52px);font-size:clamp(15px,2.2vw,22px)}
+.humid{display:grid;gap:8px;justify-items:center;min-height:110px}
+.hubets{font:700 16px/1 "Barlow Condensed";color:#d8e8dc;min-height:16px}
+.humsg{font-size:17px;font-weight:500;text-align:center;min-height:2.6em;max-width:40ch}
+.huact{display:grid;gap:10px;width:100%;max-width:460px}
+.huact>button{width:100%}
+.huact{grid-template-columns:1fr 1fr}
+.hur,.huact .row{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 5.5em auto;gap:8px;align-items:center}
+.huact .row{grid-template-columns:repeat(3,minmax(0,1fr))}
+.hut input[type=number]{background:#0b3d27;color:var(--on);border-color:#2f7a56;width:100%}
+.hut button.pri{background:#f6f1e4;border-color:#f6f1e4;color:#111}
+.hulog{border-color:var(--line);max-height:300px;margin:14px 0}
+.hulog li{border-color:var(--line)}
+.hulog li b{font-weight:600}
+@media(max-width:820px){.hu{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){.dealer,.seat{transition:none}}
+</style></head>
+<body>
+<header class="band felt"><div class="wrap">
+  <h1>Mesa de bots: NL Hold'em 6-max</h1>
+  <p class="sub">Tu bot (rojo) juega solo contra cinco bots rivales. Fichas ficticias, ciegas 1/2 y 100 ciegas grandes al empezar cada mano.</p>
+  <div class="stage">
+    <div class="tbl" id="tbl"><div class="oval"></div><div class="mid"><div class="cards board" id="board"></div><div class="pot" id="pot">Bote 0</div></div></div>
+    <aside class="think">
+      <div><div class="q">Estrategia elegida</div><div class="strat" id="strat">Rangos preflop</div></div>
+      <div><div class="q">Lo que piensa tu bot</div><div class="why" id="why">Pulsa «Nueva mano» o deja el modo automático.</div></div>
+      <div class="mine" id="mine"></div>
+      <div class="row"><button class="pri" id="bNew">Nueva mano</button><button id="bAuto">Automático</button>
+        <label style="grid-auto-flow:column;align-items:center;gap:8px">Ritmo <select id="spd"><option value="1100">Lento</option><option value="650" selected>Normal</option><option value="250">Rápido</option></select></label></div>
+      <ul class="log" id="log"></ul>
+    </aside>
+  </div>
+  <div class="rv" id="rivals"></div>
+</div></header>
+
+<section class="band hu-band" id="reto"><div class="wrap">
+  <h2>Reto heads-up: tú contra el bot</h2>
+  <p>Una persona juega contra el bot, 1 contra 1, con ciegas 1/2 y 100 bb al empezar cada mano. El bot juega con los dos solvers (preflop y postflop) y no ve tus cartas. El marcador se guarda en este navegador, así que podéis jugar en varias sesiones.</p>
+  <div class="hu">
+    <div class="hut">
+      <div class="huseat" id="huBot"><div class="cards"></div><div class="plate"><b>Bot</b><span>200</span></div><div class="act"></div></div>
+      <div class="humid"><div class="cards board" id="huBoard"></div><div class="pot" id="huPot">Bote 0</div><div class="hubets" id="huBets"></div></div>
+      <div class="huseat me" id="huYou"><div class="act"></div><div class="plate"><b>Tú</b><span>200</span></div><div class="cards"></div></div>
+      <div class="humsg" id="huMsg">Pulsa «Repartir» para empezar.</div>
+      <div class="huact" id="huAct">
+        <button id="hF">Retirarse</button><button id="hC">Pasar</button>
+        <div class="hur"><input type="range" id="hR" min="0" max="200" value="0"><input type="number" id="hRn" min="0" max="200"><button id="hRb" class="pri">Subir</button></div>
+        <div class="row"><button id="hH">½ bote</button><button id="hP">Bote</button><button id="hA">All-in</button></div>
+      </div>
+      <div class="row" style="justify-content:center"><button class="pri" id="hDeal">Repartir</button></div>
+    </div>
+    <div class="hus">
+      <h3 id="huVerdict">Aún no hay manos jugadas</h3>
+      <p class="note" id="huVnote">Con pocas manos manda la suerte. El marcador dice cuándo el resultado ya es estadísticamente significativo.</p>
+      <div class="figs" id="huFigs"></div>
+      <label>Estilo del bot<select id="huMode"><option value="gto">GTO puro (no se adapta a ti)</option><option value="exp">GTO + explotación (se adapta a ti tras 40 manos)</option></select></label>
+      <ul class="log hulog" id="huLog"></ul>
+      <div class="row"><button id="huReset">Reiniciar marcador</button></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2 id="finding">Simulando la primera sesión…</h2>
+  <p class="note" id="findNote">Cada día el bot juega hasta las manos indicadas, salvo que toque el límite de pérdida: entonces se levanta de la mesa hasta el día siguiente.</p>
+  <div class="ctr">
+    <label>Manos a simular<input type="number" id="nH" min="500" max="100000" step="500" value="5000"></label>
+    <label>Manos por día<input type="number" id="nD" min="50" max="20000" step="50" value="500"></label>
+    <label>Límite de pérdida diario (bb)<input type="number" id="lim" min="0" max="2000" step="10" value="150"></label>
+    <label>Semilla de barajado<input type="number" id="seed" min="1" max="999999" value="42"></label>
+    <button class="pri" id="bRun">Simular sesión</button>
+  </div>
+  <div class="prog"><i id="pg"></i></div>
+  <div class="figs" id="figs"></div>
+  <h3>Ganancia acumulada en ciegas grandes</h3>
+  <p class="note">Los puntos rojos marcan los días en que saltó el límite de pérdida.</p>
+  <div class="fig"><svg id="chart" role="img" aria-label="Ganancia acumulada de cada bot"></svg></div>
+  <h3>Resultado por estrategia de tu bot</h3>
+  <p class="note">Cada mano cuenta para la última estrategia que usó tu bot después del flop. Las filas no son comparables entre sí: explotar al maníaco implica botes grandes contra el rival más agresivo.</p>
+  <div class="scroll"><table id="bystrat"></table></div>
+  <h3 style="margin-top:22px">Estadísticas por bot</h3>
+  <div class="scroll"><table id="stats"></table></div>
+  <p class="note">bb/100: ciegas grandes ganadas cada 100 manos. VPIP: % de manos en que mete dinero voluntariamente. PFR: % en que sube preflop. AF: apuestas y subidas por cada pago después del flop. W$SD: % de showdowns ganados.</p>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2>El solver polariza: apuesta con lo mejor y con faroles, pasa con lo medio</h2>
+  <p>Estrategia base calculada en tu navegador con CFR+ (<span id="svIt">…</span> iteraciones) sobre un juego abstracto heads-up: cada jugador tiene una fuerza de 1 a 25 según su equidad, bote 1, apuestas del 33%, 75% o 125% (overbet) y una subida a 3x. En botes de dos jugadores tu bot parte de esta estrategia mixta y se desvía cuando detecta un fallo claro del rival.</p>
+  <div class="sv">
+    <div><h3>Primero en hablar, sin apuestas</h3><div class="leg"><span style="--c:#9aa59f">Pasar</span><span style="--c:#efb1ab">Apostar 33%</span><span style="--c:#e0675e">Apostar 75%</span><span style="--c:#9b1c16">Apostar 125%</span></div><div class="bars" id="sv1"></div><div class="ax"><span>Fuerza 1 (peor)</span><span>25 (mejor)</span></div></div>
+    <div><h3>Ante una apuesta del 75% del bote</h3><div class="leg"><span style="--c:#9aa59f">Retirarse</span><span style="--c:#3d7f5c">Pagar</span><span style="--c:#c62d26">Subir</span></div><div class="bars" id="sv2"></div><div class="ax"><span>Fuerza 1 (peor)</span><span>25 (mejor)</span></div></div>
+  </div>
+  <p class="note" style="margin-top:14px">Desvíos que aplica: contra un calling station no farolea y apuesta más por valor; contra un nit farolea más y se retira ante sus apuestas; contra un maníaco paga más y apuesta fuerte con sus mejores manos. Necesita 40 manos del rival para clasificarlo.</p>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2>Ajustes de tu bot</h2>
+    <p>Los cambios se aplican al momento en la mesa y en la próxima simulación.</p>
+    <div id="sliders"></div>
+    <label class="chk"><input type="checkbox" id="pModel" checked> Modelar a los rivales con sus estadísticas</label>
+    <label class="chk"><input type="checkbox" id="pSolver" checked> Usar el solver como base en botes heads-up</label>
+    <div class="row" style="margin-top:8px"><button id="bReset">Volver a los valores de partida</button></div>
+  </div>
+  <div>
+    <h2>Optimizar parámetros</h2>
+    <p>Prueba variantes de tu bot con las mismas cartas para todas (mismo barajado), así la diferencia viene de la estrategia y no de la suerte. Sin límite de pérdida durante las pruebas.</p>
+    <div class="ctr">
+      <label>Manos por prueba<input type="number" id="oH" min="500" max="50000" step="500" value="5000"></label>
+      <label>Variantes<input type="number" id="oN" min="2" max="30" value="8"></label>
+      <button class="pri" id="bOpt">Optimizar</button>
+    </div>
+    <div class="prog"><i id="pg2"></i></div>
+    <div class="scroll"><table id="opt"></table></div>
+    <p class="note" id="optNote">Aún no has optimizado. Cada variante cambia al azar rangos, agresividad, farol, tamaño de apuesta y desvío explotativo alrededor de tus ajustes actuales.</p>
+    <div class="row"><button id="bApply" disabled>Aplicar la mejor variante</button></div>
+  </div>
+</div></section>
+
+
+<section class="band"><div class="wrap">
+  <h2>La matemática del bot</h2>
+  <p>El póquer es un juego de decisiones con información incompleta: cada decisión vale lo que vale su esperanza matemática (EV). Estas son las ocho piezas que usa tu bot, en el orden en que entran en juego.</p>
+  <div class="mx">
+    <div><h3>1. Combinaciones y rangos</h3><p>Hay C(52,2) = 1.326 manos iniciales: 6 combinaciones de cada pareja, 4 de cada mano del mismo palo y 12 de cada mano de distinto palo. El bot ordena las 169 clases por equidad y piensa en «top X%» de esas 1.326. Abrir el 15% desde UTG son unas 200 combinaciones.</p></div>
+    <div><h3>2. Equidad por Monte Carlo</h3><p>Equidad e = probabilidad de ganar el bote si se llega al showdown. El bot reparte al azar N finales posibles (cartas del rival según su rango y cartas comunes que faltan) y cuenta: <span class="eq">e ≈ victorias / N</span>. El error es √(e(1−e)/N): con N = 250 y e = 50%, ±3 puntos.</p></div>
+    <div><h3>3. Odds del bote y EV de pagar</h3><p>Si el bote ya tiene P (con la apuesta rival) y pagas a: <span class="eq">EV = e·P − (1−e)·a</span>. Pagar es rentable si <span class="eq">e &gt; a / (P + a)</span>. Ejemplo: bote 100, pagas 50, necesitas 50/150 = 33%.</p></div>
+    <div><h3>4. Modelado bayesiano sencillo</h3><p>Si un rival juega el 10% de sus manos (VPIP), sus cartas salen del top 10%, no de cualquier mano. El bot actualiza ese rango con lo que observa y recalcula su equidad contra él. Con 40 manos el VPIP observado aún tiene un error de unos ±10 puntos.</p></div>
+    <div><h3>5. Equilibrio de Nash (GTO)</h3><p>Un par de estrategias en el que ningún jugador gana cambiando solo la suya. En póquer de dos jugadores, jugar el equilibrio garantiza no perder en promedio contra nadie. Se basa en la indiferencia: si apuestas b en un bote P, el rival debe defender <span class="eq">P/(P+b)</span> de sus manos y tus faroles deben ser <span class="eq">b/(P+2b)</span> de tus apuestas. Para el 75%: defender el 57% y farolear el 30%. Para el 125%: 44% y 36%.</p></div>
+    <div><h3>6. El solver: CFR+</h3><p>Minimización del arrepentimiento contrafactual. En cada situación y fuerza, el arrepentimiento de una acción acumula lo que habría ganado con ella menos lo que ganó: <span class="eq">R(a) ← max(0, R(a) + v(a) − v(σ))</span>. La siguiente estrategia juega cada acción en proporción a su arrepentimiento positivo, y la media de todas converge al equilibrio de Nash. Aquí son 2.000 iteraciones sobre el juego postflop de 25 niveles. En heads-up hay un segundo solver preflop: 20 grupos de manos, una matriz de equidades entre grupos calculada por Monte Carlo y las acciones retirarse, limp, subir a 2,5 bb, 3-bet a 9 bb y all-in. Supone que tras el flop cada mano realiza toda su equidad.</p></div>
+    <div><h3>7. Explotación</h3><p>El equilibrio no es lo que más gana contra un rival que comete errores. Un farol de b en un bote P gana si el rival se retira más de <span class="eq">b/(P+b)</span> de las veces. Un calling station se retira menos, así que no se le farolea y se le apuesta más por valor; contra un nit es al revés. El control «Desvío explotativo» decide cuánto pesa esta idea frente al equilibrio.</p></div>
+    <div><h3>8. Varianza: por qué «imbatible» no existe</h3><p>Cada mano de tu bot tiene una desviación típica de unas 13 bb. El margen al 95% tras n manos es <span class="eq">1,96·13·100/√n</span> bb/100: ±26 con 1.000 manos y ±4 con 40.000. Separar dos estrategias que difieren en 5 bb/100 exige unas 250.000 manos. Un bot óptimo pierde días enteros por pura suerte, y el límite de pérdida no cambia la EV de cada mano: solo acota cuánto se pierde en un día.</p></div>
+  </div>
+</div></section>
+<section class="band alt"><div class="wrap">
+  <h2>Cómo decide tu bot</h2>
+  <div class="cols">
+    <div><h3>Antes del flop</h3><p>Ordena las 169 manos iniciales por su equidad contra una y tres manos al azar. Abre el top 15% desde UTG y hasta el 45% desde el botón, hace 3-bet con el 4–5% mejor y defiende la ciega grande más ancho porque paga menos.</p></div>
+    <div><h3>Después del flop</h3><p>Calcula su equidad simulando cientos de finales posibles de la mano (Monte Carlo) contra el rango probable de cada rival. Con un solo rival la convierte en fuerza de 1 a 25 y juega la estrategia del solver; con varios rivales compara la equidad con las odds del bote.</p></div>
+    <div><h3>Rivales</h3><p>Tras 40 manos usa el VPIP y el PFR de cada rival para estrecharle el rango: un rival que solo juega el 10% de manos tiene cartas mejores cuando apuesta. Contra quien sube mucho, paga y vuelve a subir más ancho.</p></div>
+    <div><h3>Límite de pérdida</h3><p>Al terminar cada mano suma el resultado del día. Si la pérdida alcanza el límite, deja de jugar hasta el día siguiente. Como se comprueba al final de la mano, un día puede cerrar algo por encima del límite (hasta 100 bb más).</p></div>
+  </div>
+  <p class="note" style="margin-top:18px">Supuestos de esta versión: mesa de 6 fija, sin rake, cada jugador empieza la mano con 100 bb (recarga automática) y los rivales son bots sencillos por reglas. Todo ocurre en tu navegador con fichas ficticias; no se conecta a ninguna sala de póquer.</p>
+</div></section>
+<script>{
+// ===== Motor NL Hold'em 6-max (fichas ficticias) =====
+const RK='23456789TJQKA', SU=['♠','♥','♦','♣'];
+const BB=2, STACK=200, POS=['BTN','SB','BB','UTG','HJ','CO'];
+const CATS=['Carta alta','Pareja','Doble pareja','Trío','Escalera','Color','Full','Póker','Escalera de color'];
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function hash(a,b){let h=Math.imul((a|0)^0x9e3779b9,0x85ebca6b)^Math.imul((b|0)+0x632be5ab,0xc2b2ae35);h^=h>>>16;h=Math.imul(h,0x45d9f3b);h^=h>>>16;return h>>>0}
+const cardStr=c=>RK[c>>2]+SU[c&3];
+
+// Evaluador de 5 a 7 cartas: categoría en bits 20+, desempates en nibbles
+const RC=new Int8Array(13),SC=new Int8Array(4),SM=new Int32Array(4);
+function top(m,n){let v=0;for(let r=12;r>=0&&n>0;r--)if(m>>r&1){v=v<<4|r;n--}while(n-->0)v<<=4;return v}
+function hiEx(m){for(let r=12;r>=0;r--)if(m>>r&1)return r;return 0}
+function sh(m){const x=(m<<1)|((m>>12)&1);for(let h=13;h>=4;h--)if(((x>>(h-4))&31)===31)return h-1;return -1}
+function ev(cs){
+  RC.fill(0);SC.fill(0);SM.fill(0);let rm=0;
+  for(let i=0;i<cs.length;i++){const c=cs[i],r=c>>2,s=c&3;RC[r]++;SC[s]++;SM[s]|=1<<r;rm|=1<<r}
+  for(let s=0;s<4;s++)if(SC[s]>=5){const h=sh(SM[s]);return h>=0?(8<<20)|h:(5<<20)|top(SM[s],5)}
+  let q=-1,t1=-1,t2=-1,p1=-1,p2=-1;
+  for(let r=12;r>=0;r--){const n=RC[r];if(n===4)q=r;else if(n===3){if(t1<0)t1=r;else if(t2<0)t2=r}else if(n===2){if(p1<0)p1=r;else if(p2<0)p2=r}}
+  if(q>=0)return(7<<20)|(q<<4)|hiEx(rm&~(1<<q));
+  if(t1>=0&&(t2>=0||p1>=0))return(6<<20)|(t1<<4)|Math.max(t2,p1);
+  const h=sh(rm);if(h>=0)return(4<<20)|h;
+  if(t1>=0)return(3<<20)|(t1<<8)|top(rm&~(1<<t1),2);
+  if(p1>=0&&p2>=0)return(2<<20)|(p1<<8)|(p2<<4)|hiEx(rm&~(1<<p1)&~(1<<p2));
+  if(p1>=0)return(1<<20)|(p1<<12)|top(rm&~(1<<p1),3);
+  return top(rm,5);
+}
+
+// 169 manos iniciales: clase en rejilla 13x13 (fila>col = suited)
+function cls(a,b){const x=a>>2,y=b>>2,hi=Math.max(x,y),lo=Math.min(x,y);if(hi===lo)return hi*13+hi;return(a&3)===(b&3)?hi*13+lo:lo*13+hi}
+function clsName(i){const r=(i/13)|0,c=i%13;if(r===c)return RK[r]+RK[r];return r>c?RK[r]+RK[c]+'s':RK[c]+RK[r]+'o'}
+const combos=i=>{const r=(i/13)|0,c=i%13;return r===c?6:r>c?4:12};
+
+const STAMP=new Int32Array(52);let STP=0;const H7=[0,0,0,0,0,0,0];
+const ORD=[],CUM=new Float64Array(169),HPCT=new Float64Array(169);
+function sampleTop(pct,R,s,out,o){
+  if(pct<1)for(let t=0;t<12;t++){
+    const u=R()*pct*1326;let j=0;while(j<168&&CUM[j]<u)j++;
+    const c=ORD[j],r=(c/13)|0,k=c%13,s1=(R()*4)|0;let s2=(R()*3)|0;if(s2>=s1)s2++;
+    let a,b;if(r===k){a=r*4+s1;b=r*4+s2}else if(r>k){a=r*4+s1;b=k*4+s1}else{a=k*4+s1;b=r*4+s2}
+    if(STAMP[a]!==s&&STAMP[b]!==s){out[o]=a;out[o+1]=b;return}
+  }
+  let a,b;do a=(R()*52)|0;while(STAMP[a]===s);do b=(R()*52)|0;while(STAMP[b]===s||b===a);out[o]=a;out[o+1]=b;
+}
+// Equidad Monte Carlo contra rivales con rango "top X%"
+function equity(hole,board,ranges,iters,R){
+  let tot=0;const nb=board.length,no=ranges.length,oh=new Array(no*2),bd=new Array(5);
+  for(let it=0;it<iters;it++){
+    const s=++STP;STAMP[hole[0]]=s;STAMP[hole[1]]=s;
+    for(let i=0;i<nb;i++){STAMP[board[i]]=s;bd[i]=board[i]}
+    for(let o=0;o<no;o++){sampleTop(Math.min(1,ranges[o]),R,s,oh,o*2);STAMP[oh[o*2]]=s;STAMP[oh[o*2+1]]=s}
+    for(let i=nb;i<5;i++){let c;do c=(R()*52)|0;while(STAMP[c]===s);STAMP[c]=s;bd[i]=c}
+    H7[0]=hole[0];H7[1]=hole[1];for(let i=0;i<5;i++)H7[2+i]=bd[i];
+    const me=ev(H7);let ties=0,lose=false;
+    for(let o=0;o<no;o++){H7[0]=oh[o*2];H7[1]=oh[o*2+1];const v=ev(H7);if(v>me){lose=true;break}if(v===me)ties++}
+    if(!lose)tot+=1/(ties+1);
+  }
+  return tot/iters;
+}
+(function(){ // ranking preflop: equidad contra 1 y contra 3 manos aleatorias
+  for(let i=0;i<169;i++){ORD.push(i);CUM[i]=1326}
+  const R=mulberry(20261209),E=new Float64Array(169);
+  for(let i=0;i<169;i++){const r=(i/13)|0,k=i%13;let a,b;if(r===k){a=r*4;b=r*4+1}else if(r>k){a=r*4;b=k*4}else{a=k*4;b=r*4+1}E[i]=equity([a,b],[],[1],1500,R)+equity([a,b],[],[1,1,1],1000,R)}
+  ORD.sort((x,y)=>E[y]-E[x]);let cum=0;
+  ORD.forEach((c,j)=>{HPCT[c]=(cum+combos(c)/2)/1326;cum+=combos(c);CUM[j]=cum});
+})();
+
+// Fuerza rápida para los bots rivales (sin Monte Carlo)
+function quick(hole,board){
+  const all=hole.concat(board),v=ev(all),cat=v>>20,bc=ev(board)>>20;
+  let st=0;
+  if(cat>=4)st=bc>=cat?1:4;
+  else if(cat===3)st=bc===3?1:3.2;
+  else if(cat===2)st=bc>=1?2:3;
+  else if(cat===1){const p=(v>>12)&15,bm=Math.max(...board.map(c=>c>>2));const onBoard=board.filter(c=>c>>2===p).length>=2;st=onBoard?0.4:p>=bm?2:1}
+  let draw=0;
+  if(board.length<5){
+    const sc=[0,0,0,0];all.forEach(c=>sc[c&3]++);
+    if(hole.some(c=>sc[c&3]===4))draw=0.9;
+    let m=0;all.forEach(c=>m|=1<<(c>>2));const x=(m<<1)|((m>>12)&1);
+    for(let lo=1;lo<=9;lo++)if(((x>>lo)&15)===15){draw=Math.max(draw,0.7);break}
+  }
+  return st+draw;
+}
+
+// ===== Estilos rivales =====
+const STYLES={
+  roca:{name:'Roca',desc:'Tight-pasivo: pocas manos, casi nunca farolea',vpip:.12,pfr:.07,aggr:.3,bluff:.02,callMin:2},
+  maniaco:{name:'Maníaco',desc:'Loose-agresivo: sube muchísimo y farolea a menudo',vpip:.5,pfr:.38,aggr:.85,bluff:.32,callMin:1},
+  calling:{name:'Calling station',desc:'Paga casi todo, rara vez sube',vpip:.55,pfr:.05,aggr:.15,bluff:.02,callMin:0.4},
+  reg:{name:'Regular TAG',desc:'Tight-agresivo, el rival más sólido',vpip:.22,pfr:.18,aggr:.65,bluff:.12,callMin:1.5},
+  clon:{name:'Clon de equidad',desc:'Copia del bot v1: rangos + equidad Monte Carlo, el rival más duro',clone:true},
+  novato:{name:'Novato',desc:'Juega demasiadas manos y decide casi al azar',vpip:.4,pfr:.12,aggr:.4,bluff:.15,callMin:0.8}
+};
+function styleBot(o){return{style:o,decide(v,R){
+  const toCall=v.toCall,pot=v.pot,raise=to=>({a:'r',to:Math.round(to)});
+  if(v.street===0){
+    const p=HPCT[cls(v.hole[0],v.hole[1])];
+    if(v.raises===0){
+      if(p<=o.pfr)return raise(3*BB+v.limpers*BB);
+      if(p<=o.vpip||toCall===0)return toCall===0?{a:'k'}:{a:'c'};
+      return{a:'f'};
+    }
+    if(v.raises===1){
+      if(p<=o.pfr*0.3)return raise(v.cur*3);
+      if(p<=o.vpip*0.6||(toCall<=BB&&p<=o.vpip))return{a:'c'};
+      return{a:'f'};
+    }
+    if(p<=0.03)return raise(v.myBet+v.stack);
+    if(p<=Math.max(o.vpip*0.15,0.04)&&toCall<=v.stack*0.3)return{a:'c'};
+    return{a:'f'};
+  }
+  const e=quick(v.hole,v.board);
+  if(toCall===0){
+    if(e>=2&&R()<o.aggr)return raise(pot*(0.5+R()*0.3));
+    if(R()<o.bluff)return raise(pot*0.5);
+    return{a:'k'};
+  }
+  const need=o.callMin+Math.min(2,toCall/pot)*1.1;
+  if(e>=3&&R()<o.aggr*0.6)return raise(v.cur*2.8);
+  if(e>=need)return{a:'c'};
+  if(R()<o.bluff*0.25)return raise(v.cur*2.5);
+  return{a:'f'};
+}}}
+
+// ===== Tu bot: rangos por posición + equidad Monte Carlo + modelado de rivales =====
+const DEF={tight:0.9,aggr:0.6,bluff:0.3,size:0.55,iters:250,model:true,solver:true,exploit:0.5};
+const OPEN={3:.15,4:.19,5:.27,0:.45,1:.38,2:.12};
+function pct(x){return Math.round(x*100)+'%'}
+function smartBot(P){const inner=smartInner(P);return{decide(v,R){const d=inner(v,R);if(!d.strat)d.strat=v.street===0?'Rangos preflop':'Equidad + odds (multiway)';return d}}}
+function smartInner(P){return function(v,R){
+  if(v.n===2&&v.street===0&&typeof PRE!=='undefined'&&PRE.ready&&P.solver){const d=preDecide(v,R);if(d)return d}
+  const hn=clsName(cls(v.hole[0],v.hole[1])),p=HPCT[cls(v.hole[0],v.hole[1])],pos=POS[v.pos];
+  const raise=(to,why)=>{to=Math.round(to);if(to>=v.myBet+v.stack*0.6)to=v.myBet+v.stack;return{a:'r',to,why}};
+  const toCall=v.toCall;
+  if(v.street===0){
+    const inPos=v.pos===0||v.pos===5;
+    if(v.raises===0){
+      const rng=OPEN[v.pos]*P.tight*Math.max(0.55,1-0.15*v.limpers);
+      if(p<=rng)return raise((v.pos===1?3:v.pos===2?4:2.5)*BB+v.limpers*BB,`${hn} está en el top ${pct(p)}: abro desde ${pos} (rango ${pct(rng)})`);
+      if(toCall===0)return{a:'k',why:`${hn} fuera de mi rango en ${pos}: paso gratis`};
+      if(v.pos===1&&v.limpers===0&&p<=0.6*P.tight)return{a:'c',why:`Completo la ciega pequeña con ${hn}`};
+      return{a:'f',why:`${hn} (top ${pct(p)}) fuera del rango de ${pos} (${pct(rng)})`};
+    }
+    if(v.raises===1){
+      const opp=v.opps.find(o=>o.pr);let wide=1;
+      if(P.model&&opp&&opp.st.h>=40&&opp.st.pr/opp.st.h>0.25)wide=1.45;
+      const v3=0.045*P.tight*(0.7+P.aggr*0.6)*wide;
+      if(p<=v3)return raise(v.cur*(inPos?3:3.7),`3-bet de valor con ${hn} (top ${pct(p)})`);
+      if(p>0.18&&p<0.35&&inPos&&R()<P.bluff*1.2)return raise(v.cur*3,`3-bet de farol en posición con ${hn}`);
+      const callR=(v.pos===2?0.32:inPos?0.13:0.09)*P.tight*wide;
+      if(p<=callR&&toCall<=v.stack*0.15)return{a:'c',why:`Pago con ${hn}: dentro de mi rango de call (${pct(callR)})`};
+      return{a:'f',why:`${hn} no defiende contra una subida desde ${pos}`};
+    }
+    if(p<=0.025*P.tight+0.005)return raise(toCall>=v.stack*0.3?v.myBet+v.stack:v.cur*2.3,`${hn} es premium: vuelvo a subir`);
+    if(p<=0.06&&toCall<=v.stack*0.12)return{a:'c',why:`Pago el 3-bet con ${hn}`};
+    return{a:'f',why:`${hn} no aguanta tantas subidas`};
+  }
+  // Postflop: rango estimado de cada rival
+  const ranges=v.opps.map(o=>{
+    if(!P.model)return o.pr?0.18:0.35;
+    const h=o.st.h;if(h<40)return o.pr?0.2:0.4;
+    return o.pr?Math.max(0.05,o.st.pr/h):Math.max(0.1,o.st.vp/h);
+  });
+  const eq=equity(v.hole,v.board,ranges,P.iters,R);
+  const nO=v.opps.length,E=pct(eq),pot=v.pot;
+  if(P.solver&&nO===1&&typeof SOLVER!=='undefined'&&SOLVER.ready){const d=solverDecide(v,eq,P,R);if(d)return d}
+  if(toCall===0){
+    const need=0.6+0.05*(nO-1);
+    if(eq>=need)return raise(pot*P.size*(eq>0.85?1.15:1),`Equidad ${E} contra ${nO} rival${nO>1?'es':''}: apuesto por valor`);
+    if(v.preRaiser&&v.street===1&&nO<=2&&eq>0.3&&R()<0.35+0.45*P.aggr)return raise(pot*0.45,`C-bet: fui el agresor preflop (equidad ${E})`);
+    if(nO===1&&v.street>=2&&eq<0.35&&R()<P.bluff)return raise(pot*0.6,`Farol: el rival solo tiene ${pct(ranges[0])} de manos y equidad ${E}`);
+    return{a:'k',why:`Equidad ${E}: paso`};
+  }
+  const odds=toCall/(pot+toCall),adj=eq*(1-0.15*Math.min(1,toCall/pot));
+  if(adj>=0.75&&R()<0.4+0.6*P.aggr)return raise(v.cur+(pot+toCall)*P.size,`Equidad ${E} muy alta: subo`);
+  if(adj>=odds+0.03)return{a:'c',why:`Equidad ${pct(adj)} supera las odds del bote (${pct(odds)}): pago`};
+  if(nO===1&&v.street<3&&eq>0.25&&R()<P.bluff*0.5)return raise(v.cur*2.6,`Semifarol con ${E} de equidad`);
+  return{a:'f',why:`Equidad ${pct(adj)} por debajo de las odds (${pct(odds)}): me retiro`};
+}}
+
+// ===== Una mano completa =====
+function newStats(){return{h:0,vp:0,pr:0,agg:0,cal:0,sd:0,sdw:0,net:0}}
+function playHand(T,hi,rec){
+  const n=T.players.length,R=mulberry(hash(T.seed,hi)),BR=mulberry(hash(T.seed^0x5bd1e995,hi));
+  const deck=[];for(let i=0;i<52;i++)deck.push(i);
+  for(let i=51;i>0;i--){const j=(R()*(i+1))|0,t=deck[i];deck[i]=deck[j];deck[j]=t}
+  let dp=0,pot=0;const btn=hi%n,board=[],evs=[];
+  const P=T.players.map((p,i)=>({i,p,stack:STACK,bet:0,tot:0,folded:false,allin:false,hole:null,pos:(i-btn+n)%n,vp:false,pr:false,act:''}));
+  for(const x of P)x.hole=[deck[dp++],deck[dp++]];
+  const put=(x,a)=>{a=Math.min(a,x.stack);x.stack-=a;x.bet+=a;x.tot+=a;pot+=a;if(x.stack===0)x.allin=true;return a};
+  const snap=()=>({board:board.slice(),pot,pl:P.map(x=>({stack:x.stack,bet:x.bet,folded:x.folded,act:x.act}))});
+  const log=(who,txt,why,show,strat)=>{if(rec)evs.push({who,txt,why,show,strat,snap:snap()})};
+  const inHand=()=>P.filter(x=>!x.folded);
+  if(rec||T.keepEvs)T._evs=evs;
+  if(n===2){put(P.find(x=>x.pos===0),BB/2);put(P.find(x=>x.pos===1),BB)}else{put(P.find(x=>x.pos===1),BB/2);put(P.find(x=>x.pos===2),BB)}
+  log(-1,`Nueva mano #${hi+1}. Botón: ${T.players[btn].name}`);
+  let preRaiser=null,lastAgg=null;
+  function round(street){
+    let cur=Math.max(...P.map(x=>x.bet)),minR=BB,raises=0,aggr=null,k=0,guard=0;
+    const start=n===2?(street===0?0:1):(street===0?3:1),order=P.slice().sort((a,b)=>((a.pos-start+n)%n)-((b.pos-start+n)%n)),acted=new Set();
+    while(guard++<400){
+      if(inHand().length<2)break;
+      const can=order.filter(x=>!x.folded&&!x.allin);
+      if(can.every(x=>acted.has(x)&&x.bet===cur))break;
+      if(can.length===1&&can[0].bet>=cur)break;
+      const x=order[k++%n];
+      if(x.folded||x.allin||(acted.has(x)&&x.bet===cur))continue;
+      const toCall=cur-x.bet;
+      const view={n,hole:x.hole,board,street,pot,toCall,cur,myBet:x.bet,stack:x.stack,minTo:cur+minR,pos:x.pos,raises,
+        limpers:street===0&&raises===0?P.filter(o=>o.vp&&!o.pr).length:0,preRaiser:preRaiser===x,lastAgg:lastAgg===x,
+        opps:P.filter(o=>o!==x&&!o.folded).map(o=>({st:o.p.st,pr:o.pr,allin:o.allin,pos:o.pos}))};
+      let d;try{d=x.p.bot.decide(view,BR)||{a:'f'}}catch(e){if(e&&e.need)throw e;d={a:'f'}}
+      let a=d.a,to=d.to|0;
+      if(a==='k'&&toCall>0)a='f';
+      if(a==='c'&&toCall===0)a='k';
+      if(a==='r'){const maxTo=x.bet+x.stack;if(maxTo<=cur)a=toCall>0?'c':'k';else{to=Math.max(to,cur+minR);if(to>maxTo)to=maxTo}}
+      const nm=x.p.name;if(d.strat&&street>0)x.strat=d.strat;const sg=d.strat;
+      if(a==='f'){x.folded=true;x.act='Se retira';log(x.i,`${nm} se retira`,d.why,null,sg)}
+      else if(a==='k'){x.act='Pasa';log(x.i,`${nm} pasa`,d.why,null,sg)}
+      else if(a==='c'){put(x,toCall);if(street===0)x.vp=true;else x.p.st.cal++;x.act=x.allin?'All-in':'Paga';log(x.i,`${nm} paga ${toCall}${x.allin?' (all-in)':''}`,d.why,null,sg)}
+      else{put(x,to-x.bet);if(to-cur>=minR)minR=to-cur;cur=to;raises++;acted.clear();aggr=x;
+        if(street===0){x.vp=x.pr=true}else x.p.st.agg++;
+        x.act=x.allin?'All-in':raises===1&&street>0?'Apuesta':'Sube';log(x.i,`${nm} ${x.allin?'va all-in a':street>0&&raises===1?'apuesta':'sube a'} ${to}`,d.why,null,sg)}
+      acted.add(x);
+    }
+    for(const x of P){x.bet=0;if(!x.folded&&!x.allin)x.act=''}
+    return aggr;
+  }
+  const SN=['Preflop','Flop','Turn','River'];
+  for(let s=0;s<4;s++){
+    if(inHand().length<2)break;
+    if(s===1)board.push(deck[dp++],deck[dp++],deck[dp++]);else if(s>1)board.push(deck[dp++]);
+    if(s>0)log(-1,`${SN[s]}: ${board.map(cardStr).join(' ')}`);
+    if(s===0||P.filter(x=>!x.folded&&!x.allin).length>=2){const ag=round(s);if(s===0)preRaiser=ag;lastAgg=ag}
+  }
+  const live=inHand(),won=new Map();
+  if(live.length===1){live[0].stack+=pot;won.set(live[0],pot);log(live[0].i,`${live[0].p.name} se lleva ${pot} sin enseñar`)}
+  else{
+    while(board.length<5)board.push(deck[dp++]);
+    const sc=new Map(live.map(x=>[x,ev(x.hole.concat(board))]));
+    const lv=[...new Set(P.map(x=>x.tot).filter(v=>v>0))].sort((a,b)=>a-b);let prev=0;
+    for(const L of lv){
+      let amt=0;for(const x of P)amt+=Math.min(x.tot,L)-Math.min(x.tot,prev);
+      let el=live.filter(x=>x.tot>=L);if(!el.length)el=[live.reduce((a,b)=>a.tot>=b.tot?a:b)];
+      const best=Math.max(...el.map(x=>sc.get(x))),w=el.filter(x=>sc.get(x)===best).sort((a,b)=>((a.pos+n-1)%n)-((b.pos+n-1)%n));
+      const sh_=Math.floor(amt/w.length);let rem=amt-sh_*w.length;
+      for(const x of w){const g=sh_+(rem>0?1:0);if(rem>0)rem--;x.stack+=g;won.set(x,(won.get(x)||0)+g)}
+      prev=L;
+    }
+    for(const x of live){x.p.st.sd++;if(won.has(x))x.p.st.sdw++}
+    if(rec){const show={};live.forEach(x=>show[x.i]=CATS[sc.get(x)>>20]);
+      const ws=[...won.keys()];log(ws[0].i,`Showdown: ${ws.map(x=>`${x.p.name} gana ${won.get(x)} con ${CATS[sc.get(x)>>20].toLowerCase()}`).join(', ')}`,null,show)}
+  }
+  const net=P.map(x=>x.stack-STACK);
+  P.forEach((x,i)=>{const s=x.p.st;s.h++;if(x.vp)s.vp++;if(x.pr)s.pr++;s.net+=net[i]});
+  return{net,evs,hole:P.map(x=>x.hole),board,btn,strat:P.map(x=>x.strat||null)};
+}
+//EXPORT {ev,equity,HPCT,clsName,cls,ORD,STYLES,styleBot,smartBot,DEF,playHand,newStats,CATS,cardStr,mulberry};
+
+// ===== Solver CFR+ de un juego abstracto postflop heads-up =====
+// Cada jugador tiene una fuerza de 0 a NB-1 (percentil de equidad). Bote 1, apuestas de 33%, 75% o 125%, una subida a 3x.
+const NB=25,SIZES=[0.33,0.75,1.25];
+const SOLVER={nodes:{},iters:0,ready:false};
+function solve(ITERS){
+  const N=SOLVER.nodes;
+  // árbol: [ruta, jugador(0=OOP,1=IP), acciones]
+  function mk(path,pl,c0,c1,facing){
+    const acts=[];
+    if(!facing){acts.push(['k']);SIZES.forEach((s,i)=>acts.push(['b',i]))}
+    else{acts.push(['f'],['c']);if(!path.endsWith('r'))acts.push(['r'])}
+    const node={path,pl,c:[c0,c1],acts,R:new Float64Array(NB*acts.length),S:new Float64Array(NB*acts.length),kids:[]};
+    N[path]=node;
+    const pot=1+c0+c1,o=1-pl;
+    for(const a of acts){
+      const c=[c0,c1];
+      if(a[0]==='k'){node.kids.push(pl===0?mk('k',1,c0,c1,false):{sd:true,c})}
+      else if(a[0]==='b'){const b=pot*SIZES[a[1]];c[pl]+=b;node.kids.push(mk(path+'b'+a[1],o,c[0],c[1],true))}
+      else if(a[0]==='f'){node.kids.push({fold:pl,c})}
+      else if(a[0]==='c'){c[pl]=c[o];node.kids.push({sd:true,c})}
+      else{c[pl]=c[o]*3;node.kids.push(mk(path+'r',o,c[0],c[1],true))}
+    }
+    return node;
+  }
+  const root=mk('',0,0,0,false);
+  const strat=(n,b,out)=>{const A=n.acts.length;let s=0;for(let a=0;a<A;a++)s+=n.R[b*A+a];for(let a=0;a<A;a++)out[a]=s>0?n.R[b*A+a]/s:1/A};
+  // devuelve utilidades contrafactuales [u0(NB), u1(NB)]
+  function walk(n,r0,r1,w){
+    if(!n.acts){
+      const u0=new Float64Array(NB),u1=new Float64Array(NB),c=n.c,W=1+c[1],L=-c[0],T=(1+c[1]-c[0])/2;
+      if(n.fold!==undefined){const v0=n.fold===0?L:W;let s0=0,s1=0;for(let k=0;k<NB;k++){s0+=r0[k];s1+=r1[k]}for(let k=0;k<NB;k++){u0[k]=s1*v0;u1[k]=s0*(1-v0)}}
+      else{let b1=0,a1=0,b0=0,a0=0;for(let k=0;k<NB;k++){a1+=r1[k];a0+=r0[k]}
+        for(let k=0;k<NB;k++){a1-=r1[k];a0-=r0[k];u0[k]=b1*W+r1[k]*T+a1*L;u1[k]=b0*(1-L)+r0[k]*(1-T)+a0*(1-W);b1+=r1[k];b0+=r0[k]}}
+      return[u0,u1];
+    }
+    const A=n.acts.length,p=n.pl,sg=new Float64Array(NB*A),tmp=new Array(A);
+    for(let b=0;b<NB;b++){strat(n,b,tmp);for(let a=0;a<A;a++)sg[b*A+a]=tmp[a]}
+    const up=new Float64Array(NB),uo=new Float64Array(NB),cu=[];
+    for(let a=0;a<A;a++){
+      const rr=new Float64Array(NB),rp=p===0?r0:r1;for(let b=0;b<NB;b++)rr[b]=rp[b]*sg[b*A+a];
+      const u=p===0?walk(n.kids[a],rr,r1,w):walk(n.kids[a],r0,rr,w);cu.push(u[p]);
+      for(let b=0;b<NB;b++){up[b]+=sg[b*A+a]*u[p][b];uo[b]+=u[1-p][b]}
+    }
+    const rp=p===0?r0:r1;
+    for(let b=0;b<NB;b++)for(let a=0;a<A;a++){const k=b*A+a;n.R[k]=Math.max(0,n.R[k]+cu[a][b]-up[b]);n.S[k]+=w*rp[b]*sg[k]}
+    return p===0?[up,uo]:[uo,up];
+  }
+  const u=new Float64Array(NB).fill(1/NB);
+  for(let t=1;t<=ITERS;t++)walk(root,u,u,t);
+  SOLVER.iters=ITERS;SOLVER.ready=true;
+  for(const k in N){const n=N[k],A=n.acts.length;n.avg=[];for(let b=0;b<NB;b++){let s=0;for(let a=0;a<A;a++)s+=n.S[b*A+a];n.avg.push(n.acts.map((_,a)=>s>0?n.S[b*A+a]/s:1/A))}}
+}
+const ANAME=a=>a[0]==='k'?'pasar':a[0]==='b'?`apostar ${Math.round(SIZES[a[1]]*100)}%`:a[0]==='f'?'retirarse':a[0]==='c'?'pagar':'subir';
+
+// Perfil del rival a partir de sus estadísticas (40+ manos)
+function profile(st){
+  if(!st||st.h<40)return null;const vp=st.vp/st.h,af=st.agg/Math.max(1,st.cal);
+  if(af>=3.5&&vp>=0.3)return'maniaco';if(vp>=0.38&&af<1.2)return'station';if(vp<=0.15)return'nit';return null;
+}
+const PNAME={maniaco:'maníaco',station:'calling station',nit:'nit (muy tight)'};
+function solverDecide(v,eq,P,R){
+  const nn=v.n||6,key=p=>(p+nn-1)%nn,oop=key(v.pos)<key(v.opps[0].pos),toCall=v.toCall;
+  let path;
+  if(toCall===0)path=oop?'':'k';
+  else if(v.raises<=1){const s=v.cur/Math.max(1,v.pot-v.cur-v.myBet),i=s<0.54?0:s<1?1:2;path=(oop?'kb':'b')+i}
+  else path=oop?'b1r':'kb1r';
+  const n=SOLVER.nodes[path];if(!n)return null;
+  const b=Math.min(NB-1,Math.floor(eq*NB)),pr=n.avg[b].slice(),A=n.acts,ix=t=>A.findIndex(a=>a[0]===t),hi=b/NB;
+  const prof=P.model?profile(v.opps[0].st):null,e=P.exploit;let dev='';
+  const move=(from,to,f)=>{let m=0;for(const i of from){const d=pr[i]*f;pr[i]-=d;m+=d}pr[to]+=m;return m};
+  const bets=A.map((a,i)=>a[0]==='b'?i:-1).filter(i=>i>=0);
+  if(prof&&e>0){
+    if(ix('k')>=0){
+      if(prof==='station'){if(hi<0.55&&move(bets,ix('k'),e)>0.01)dev='no farolear: paga demasiado';else if(hi>=0.6&&move([ix('k')],bets[1],e)>0.01)dev='apostar más por valor: paga con peor'}
+      else if(prof==='nit'){if(hi<0.45&&move([ix('k')],bets[0],e*0.6)>0.01)dev='farolear más: se retira mucho'}
+      else if(prof==='maniaco'){if(hi>=0.75&&move([ix('k')],bets[1],e)>0.01)dev='apostar fuerte por valor: paga y sube con poco'}
+    }else{
+      if(prof==='station'||prof==='nit'){if(hi<0.75){const r=ix('r');let m=move([ix('c')],ix('f'),e*0.5);if(r>=0&&hi<0.5)m+=move([r],ix('f'),e);if(m>0.01)dev='retirarse más: cuando apuesta, lo tiene'}}
+      else if(prof==='maniaco'){if(hi>=0.3&&move([ix('f')],ix('c'),e)>0.01)dev='pagar más: farolea a menudo'}
+    }
+  }
+  let u=R(),k=0;for(;k<pr.length-1;k++){u-=pr[k];if(u<0)break}
+  const a=A[k],strat=dev?`Explotar al ${PNAME[prof]}`:'GTO base (solver)';
+  const why=`Fuerza ${b+1}/${NB} (equidad ${Math.round(eq*100)}%). ${dev?'Desvío: '+dev+'. ':''}Elijo ${ANAME(a)} (${Math.round(pr[k]*100)}% de las veces aquí)`;
+  if(a[0]==='k')return{a:'k',why,strat};if(a[0]==='f')return{a:'f',why,strat};if(a[0]==='c')return{a:'c',why,strat};
+  let to=a[0]==='b'?v.pot*SIZES[a[1]]:v.cur*3;to=Math.round(to);if(to>=v.myBet+v.stack*0.6)to=v.myBet+v.stack;
+  return{a:'r',to,why,strat};
+}
+
+// ===== Solver preflop heads-up (CFR+, 20 grupos de manos, 100 bb) =====
+const NBP=20,PRE={nodes:{},ready:false,iters:0,EQ:null};
+const preB=(a,b)=>NBP-1-Math.min(NBP-1,Math.floor(HPCT[cls(a,b)]*NBP)); // 19 = mejor grupo
+function samplePct(lo,hi,R){const u=(lo+(hi-lo)*R())*1326;let j=0;while(j<168&&CUM[j]<u)j++;const c=ORD[j],r=(c/13)|0,k=c%13,s1=(R()*4)|0;let s2=(R()*3)|0;if(s2>=s1)s2++;
+  if(r===k)return[r*4+s1,r*4+s2];if(r>k)return[r*4+s1,k*4+s1];return[k*4+s1,r*4+s2]}
+function solvePre(ITERS){
+  const R=mulberry(777),EQ=[...Array(NBP)].map(()=>new Float64Array(NBP)),S=160,h=[0,0,0,0,0,0,0];
+  for(let i=0;i<NBP;i++)for(let j=i;j<NBP;j++){let w=0,n=0;
+    for(let t=0;t<S;t++){const pa=(NBP-1-i)/NBP,pb=(NBP-1-j)/NBP,A=samplePct(pa,pa+1/NBP,R),B=samplePct(pb,pb+1/NBP,R);
+      if(A[0]===B[0]||A[0]===B[1]||A[1]===B[0]||A[1]===B[1])continue;const used=new Set([...A,...B]),bd=[];
+      while(bd.length<5){const c=(R()*52)|0;if(!used.has(c)){used.add(c);bd.push(c)}}
+      const x=ev(A.concat(bd)),y=ev(B.concat(bd));w+=x>y?1:x===y?0.5:0;n++}
+    EQ[i][j]=n?w/n:0.5;EQ[j][i]=1-EQ[i][j]}
+  PRE.EQ=EQ;const N=PRE.nodes;
+  // árbol: p0 = botón/ciega pequeña, p1 = ciega grande. Cantidades en bb.
+  const ST=100;
+  function mk(path,pl,c,acts){const node={path,pl,c,acts:acts.map(a=>a[0]),R:new Float64Array(NBP*acts.length),S:new Float64Array(NBP*acts.length),kids:acts.map(a=>a[1])};N[path]=node;return node}
+  const L=(c,f)=>({leaf:true,c,fold:f});
+  const fc=(path,pl,c)=>{const o=1-pl,cc=c.slice();cc[pl]=c[o];return mk(path,pl,c,[['f',L(c,pl)],['c',L(cc)]])};
+  const J=(c,pl)=>{const x=c.slice();x[pl]=ST;return x};
+  const root=mk('',0,[0.5,1],[
+    ['f',L([0.5,1],0)],
+    ['l',mk('l',1,[1,1],[['k',L([1,1])],['r',mk('lr',0,[1,4],[['f',L([1,4],0)],['c',L([4,4])],['j',fc('lrj',1,[ST,4])]])],['j',fc('lj',0,[1,ST])]])],
+    ['r',mk('r',1,[2.5,1],[['f',L([2.5,1],1)],['c',L([2.5,2.5])],['3',mk('r3',0,[2.5,9],[['f',L([2.5,9],0)],['c',L([9,9])],['j',fc('r3j',1,[ST,9])]])],['j',fc('rj',0,[2.5,ST])]])],
+    ['j',fc('j',1,[ST,1])]]);
+  const strat=(n,b,out)=>{const A=n.acts.length;let s=0;for(let a=0;a<A;a++)s+=n.R[b*A+a];for(let a=0;a<A;a++)out[a]=s>0?n.R[b*A+a]/s:1/A};
+  function walk(n,r0,r1,w){
+    if(n.leaf){const u0=new Float64Array(NBP),u1=new Float64Array(NBP),c=n.c,pot=c[0]+c[1];
+      for(let i=0;i<NBP;i++)for(let j=0;j<NBP;j++){const v=n.fold===0?-c[0]:n.fold===1?c[1]:EQ[i][j]*pot-c[0];u0[i]+=r1[j]*v;u1[j]-=r0[i]*v}
+      return[u0,u1]}
+    const A=n.acts.length,p=n.pl,sg=new Float64Array(NBP*A),tmp=new Array(A);
+    for(let b=0;b<NBP;b++){strat(n,b,tmp);for(let a=0;a<A;a++)sg[b*A+a]=tmp[a]}
+    const up=new Float64Array(NBP),uo=new Float64Array(NBP),cu=[];
+    for(let a=0;a<A;a++){const rr=new Float64Array(NBP),rp=p===0?r0:r1;for(let b=0;b<NBP;b++)rr[b]=rp[b]*sg[b*A+a];
+      const u=p===0?walk(n.kids[a],rr,r1,w):walk(n.kids[a],r0,rr,w);cu.push(u[p]);
+      for(let b=0;b<NBP;b++){up[b]+=sg[b*A+a]*u[p][b];uo[b]+=u[1-p][b]}}
+    const rp=p===0?r0:r1;
+    for(let b=0;b<NBP;b++)for(let a=0;a<A;a++){const k=b*A+a;n.R[k]=Math.max(0,n.R[k]+cu[a][b]-up[b]);n.S[k]+=w*rp[b]*sg[k]}
+    return p===0?[up,uo]:[uo,up];
+  }
+  const u=new Float64Array(NBP).fill(1/NBP);
+  for(let t=1;t<=ITERS;t++)walk(root,u,u,t);
+  for(const k in N){const n=N[k],A=n.acts.length;n.avg=[];for(let b=0;b<NBP;b++){let s=0;for(let a=0;a<A;a++)s+=n.S[b*A+a];n.avg.push(n.acts.map((_,a)=>s>0?n.S[b*A+a]/s:1/A))}}
+  PRE.iters=ITERS;PRE.ready=true;
+}
+const PANAME={f:'retirarse',c:'pagar',k:'pasar',l:'completar (limp)',r:'subir',j:'all-in','3':'3-bet a 9 bb'};
+function preDecide(v,R){
+  const jam=v.cur>=STACK*0.5,sb=v.pos===0;let path;
+  if(sb)path=v.raises===0?'':v.raises===1?(jam?'lj':'lr'):jam?'rj':'r3';
+  else path=v.raises===0?'l':v.raises===1?(jam?'j':'r'):'r3j';
+  if(sb&&v.raises>=3)path='rj';
+  const n=PRE.nodes[path];if(!n)return null;
+  const b=preB(v.hole[0],v.hole[1]),pr=n.avg[b];let u=R(),k=0;for(;k<pr.length-1;k++){u-=pr[k];if(u<0)break}
+  const a=n.acts[k],hn=clsName(cls(v.hole[0],v.hole[1])),why=`Solver preflop heads-up: ${hn} está en el grupo ${b+1}/${NBP}. Elijo ${PANAME[a]} (${Math.round(pr[k]*100)}% de las veces aquí)`,strat='GTO preflop (solver HU)';
+  if(a==='f')return{a:v.toCall>0?'f':'k',why,strat};if(a==='c'||a==='l'||a==='k')return{a:v.toCall>0?'c':'k',why,strat};
+  const to=a==='j'?v.myBet+v.stack:a==='3'?9*BB:path==='l'?4*BB:2.5*BB;
+  return{a:'r',to:Math.round(to),why,strat};
+}
+
+// ===== Interfaz =====
+const $=id=>document.getElementById(id);
+const nf=(x,d=1)=>(x>0?'+':'')+x.toLocaleString('es-ES',{maximumFractionDigits:d,minimumFractionDigits:d});
+const cls_=x=>x>0?'pos':x<0?'neg':'';
+const KEY='mesa-bots-v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+const P=Object.assign({},DEF,saved.P||{});
+let rivals=Array.isArray(saved.rivals)&&saved.rivals.length===5?saved.rivals:['roca','maniaco','calling','reg','novato'];
+function save(){try{localStorage.setItem(KEY,JSON.stringify({P,rivals,sess:{nH:$('nH').value,nD:$('nD').value,lim:$('lim').value,seed:$('seed').value}}))}catch(e){}}
+if(saved.sess)for(const k of['nH','nD','lim','seed'])if(saved.sess[k])$(k).value=saved.sess[k];
+function mkPlayers(params){
+  const seen={};
+  return[{name:'Tu bot',style:'Solver + rangos + desvíos',bot:smartBot(params),st:newStats()}].concat(rivals.map(k=>{
+    const s=STYLES[k];seen[k]=(seen[k]||0)+1;const nm=s.name+(rivals.filter(r=>r===k).length>1?' '+seen[k]:'');
+    return{name:nm,style:s.desc,bot:s.clone?smartBot({...DEF,solver:false}):styleBot(s),st:newStats()}}));
+}
+function runChunks(total,step,prog,done){
+  let i=0;const tick=()=>{const t0=performance.now();while(i<total&&performance.now()-t0<28)step(i++);prog(i/total);if(i<total)setTimeout(tick,0);else done()};tick();
+}
+let busy=false;const lock=b=>{busy=b;['bRun','bOpt'].forEach(id=>$(id).disabled=b)};
+
+// ----- Mesa en vivo -----
+const SEATS={wide:[[50,86],[13,70],[13,27],[50,10],[87,27],[87,70]],narrow:[[50,85],[16,67],[16,31],[50,10],[84,31],[84,67]]};
+const mq=matchMedia('(max-width:600px)');
+let liveT=null,live={hi:Math.floor(Math.random()*6),evs:[],k:0,res:null},timer=null,auto=true;
+const cardH=(c,big)=>`<div class="cd${(c&3)===1||(c&3)===2?' r':''}">${cardStr(c)}</div>`;
+function buildSeats(){
+  const t=$('tbl');t.querySelectorAll('.seat,.chip,.dealer').forEach(e=>e.remove());
+  const L=mq.matches?SEATS.narrow:SEATS.wide;
+  L.forEach(([x,y],i)=>{
+    t.insertAdjacentHTML('beforeend',`<div class="seat${i===0?' me':''}" id="s${i}" style="left:${x}%;top:${y}%"><div class="cards"></div><div class="plate"><b></b><span></span></div><div class="act"></div></div>`);
+    const cx=50+(x-50)*0.55,cy=47+(y-47)*0.52;
+    t.insertAdjacentHTML('beforeend',`<div class="chip" id="c${i}" style="left:${cx}%;top:${cy}%"></div>`);
+  });
+  t.insertAdjacentHTML('beforeend','<div class="dealer" id="dl">D</div>');
+  if(live.evs.length)render(live.evs[Math.max(0,live.k-1)]);
+}
+function render(e){
+  if(!e||!liveT)return;const s=e.snap,L=mq.matches?SEATS.narrow:SEATS.wide,last=live.k>=live.evs.length;
+  $('board').innerHTML=s.board.map(c=>cardH(c)).join('');
+  $('pot').textContent='Bote '+s.pot;
+  s.pl.forEach((p,i)=>{
+    const el=$('s'+i);if(!el)return;const pl=liveT.players[i];
+    el.className='seat'+(i===0?' me':'')+(p.folded?' out':'')+(e.who===i?' turn':'');
+    const showUp=i===0||(e.show&&e.show[i]);
+    el.querySelector('.cards').innerHTML=p.folded&&i!==0?'':showUp?live.res.hole[i].map(c=>cardH(c)).join(''):'<div class="cd bk"></div><div class="cd bk"></div>';
+    el.querySelector('b').textContent=pl.name;
+    el.querySelector('span').textContent=p.stack;
+    const a=el.querySelector('.act');a.className='act'+(e.show&&e.show[i]?' hn':'');
+    a.textContent=e.show&&e.show[i]?e.show[i]:(p.act||'');
+    $('c'+i).innerHTML=p.bet>0?`<i></i>${p.bet}`:'';
+  });
+  const b=L[live.res.btn],dl=$('dl'),sx=mq.matches?17:14;dl.style.left=(b[0]+(b[0]>50?-sx:sx))+'%';dl.style.top=(b[1]+(b[1]>50?4:6))+'%';
+  if(e.who===0&&e.why)$('why').textContent=e.why;
+  if(e.who===0&&e.strat){const st=$('strat');st.textContent=e.strat;st.className='strat'+(e.strat.startsWith('Explotar')?' x':'')}
+  if(last){const n=live.res.net[0];$('why').textContent=`Mano terminada: tu bot ${n>0?'gana':n<0?'pierde':'empata'} ${Math.abs(n)} fichas (${nf(n/BB)} bb).`}
+}
+function step(){
+  const e=live.evs[live.k];if(!e)return;live.k++;render(e);
+  $('log').insertAdjacentHTML('afterbegin',`<li${e.who===0?' class="me"':''}></li>`);$('log').firstChild.textContent=e.txt;
+  while($('log').children.length>30)$('log').lastChild.remove();
+  const sp=+$('spd').value;
+  if(live.k<live.evs.length)timer=setTimeout(step,sp);
+  else{liveTotals();if(auto)timer=setTimeout(newHand,sp*3)}
+}
+function liveTotals(){
+  const st=liveT.players[0].st,h=live.res.hole[0],ci=cls(h[0],h[1]);
+  $('mine').innerHTML=`<div class="cards">${h.map(c=>cardH(c)).join('')}</div><div><b>${clsName(ci)}</b>, top ${Math.round(HPCT[ci]*100)}% de manos<br><span class="${cls_(st.net)}">${nf(st.net/BB)} bb</span> en ${st.h} manos en vivo</div>`;
+}
+function newHand(){
+  clearTimeout(timer);
+  if(!liveT)liveT={players:mkPlayers(P),seed:(Math.random()*1e9)|0};
+  live.res=playHand(liveT,live.hi++,true);live.evs=live.res.evs;live.k=0;
+  const h=live.res.hole[0],ci=cls(h[0],h[1]);
+  $('mine').innerHTML=`<div class="cards">${h.map(c=>cardH(c)).join('')}</div><div><b>${clsName(ci)}</b>, top ${Math.round(HPCT[ci]*100)}% de manos</div>`;
+  $('why').textContent='Esperando su turno…';$('strat').textContent='Rangos preflop';$('strat').className='strat';step();
+}
+$('bNew').onclick=()=>{auto=false;$('bAuto').textContent='Automático';newHand()};
+$('bAuto').onclick=()=>{auto=!auto;$('bAuto').textContent=auto?'Pausar':'Automático';if(auto&&live.k>=live.evs.length)newHand()};
+mq.addEventListener('change',buildSeats);
+
+// ----- Rivales -----
+function buildRivals(){
+  $('rivals').innerHTML=rivals.map((k,i)=>`<label>Asiento ${i+2}<select id="rv${i}">${Object.keys(STYLES).map(s=>`<option value="${s}"${s===k?' selected':''}>${STYLES[s].name}</option>`).join('')}</select></label>`).join('');
+  rivals.forEach((k,i)=>$('rv'+i).onchange=ev_=>{rivals[i]=ev_.target.value;save();liveT=null;newHand()});
+}
+
+// ----- Sesión -----
+function runSession(){
+  if(busy)return;lock(true);save();
+  const N=Math.max(100,+$('nH').value|0),perDay=Math.max(10,+$('nD').value|0),lim=Math.max(0,+$('lim').value||0),seed=+$('seed').value|0;
+  const T={players:mkPlayers(P),seed},n=T.players.length,cum=new Array(n).fill(0),every=Math.max(1,Math.ceil(N/400));
+  const ser=T.players.map(()=>[[0,0]]),stops=[],days=[],by={};let played=0,day=-1,dayNet=0,stopped=false,sum=0,sq=0,skipped=0;
+  runChunks(N,i=>{
+    const d=Math.floor(i/perDay);
+    if(d!==day){if(day>=0)days.push({net:dayNet,stopped});day=d;dayNet=0;stopped=false}
+    if(stopped){skipped++;return}
+    const r=playHand(T,i,false);played++;
+    r.net.forEach((v,j)=>cum[j]+=v/BB);
+    const a=r.net[0]/BB;dayNet+=a;sum+=a;sq+=a*a;const sk=r.strat[0]||'Sin jugar el flop';(by[sk]=by[sk]||[0,0])[0]++;by[sk][1]+=a;
+    if(lim>0&&dayNet<=-lim){stopped=true;stops.push([played,cum[0],d+1])}
+    if(played%every===0)cum.forEach((v,j)=>ser[j].push([played,v]));
+  },f=>$('pg').style.width=f*100+'%',()=>{
+    days.push({net:dayNet,stopped});
+    if(played%every)cum.forEach((v,j)=>ser[j].push([played,v]));
+    lastSess={T,ser,stops,days,played,skipped,sum,sq,N,perDay,lim,by};showSession();lock(false);
+  });
+}
+let lastSess=null;
+function showSession(){
+  const S=lastSess,me=S.T.players[0].st,n=S.played,mean=S.sum/n,sd=Math.sqrt(Math.max(0,S.sq/n-mean*mean)),ci=1.96*sd/Math.sqrt(n)*100,bb100=mean*100;
+  const worst=Math.min(...S.days.map(d=>d.net)),nStop=S.days.filter(d=>d.stopped).length;
+  $('finding').textContent=`Tu bot ${bb100>=0?'gana':'pierde'} ${Math.abs(bb100).toLocaleString('es-ES',{maximumFractionDigits:1})} bb cada 100 manos en ${n.toLocaleString('es-ES')} manos`;
+  const sig=Math.abs(bb100)>ci?'La diferencia con cero es estadísticamente clara.':'Con tan pocas manos el resultado aún cabe dentro de la suerte: sube el número de manos.';
+  $('findNote').textContent=`Intervalo del 95%: ${nf(bb100-ci)} a ${nf(bb100+ci)} bb/100. ${sig}`;
+  const F=[[nf(bb100),'bb/100 de tu bot',cls_(bb100)],[nf(me.net/BB,0),'bb ganadas en total',cls_(me.net)],[n.toLocaleString('es-ES'),`manos jugadas en ${S.days.length} días`,''],[nStop,`días cortados por el límite (${S.skipped.toLocaleString('es-ES')} manos sin jugar)`,nStop?'neg':''],[nf(worst,0),'bb en el peor día',cls_(worst)]];
+  $('figs').innerHTML=F.map(f=>`<div><span class="fig-n ${f[2]}">${f[0]}</span><small>${f[1]}</small></div>`).join('');
+  const rows=S.T.players.map((p,i)=>({p,i,b:p.st.net/BB/p.st.h*100})).sort((a,b)=>b.b-a.b);
+  const pc=(a,b)=>b?Math.round(a/b*100)+'%':'–';
+  $('stats').innerHTML='<thead><tr><th>Bot</th><th>bb/100</th><th>Total bb</th><th>VPIP</th><th>PFR</th><th>AF</th><th>W$SD</th></tr></thead><tbody>'+rows.map(({p,i,b})=>{const s=p.st;
+    return`<tr class="${i===0?'me':''}"><td><b>${p.name}</b><small>${p.style}</small></td><td class="${cls_(b)}">${nf(b)}</td><td>${nf(s.net/BB,0)}</td><td>${pc(s.vp,s.h)}</td><td>${pc(s.pr,s.h)}</td><td>${(s.agg/Math.max(1,s.cal)).toLocaleString('es-ES',{maximumFractionDigits:1})}</td><td>${pc(s.sdw,s.sd)}</td></tr>`}).join('')+'</tbody>';
+  const bs=Object.entries(S.by).sort((a,b)=>b[1][0]-a[1][0]);
+  $('bystrat').innerHTML='<thead><tr><th>Estrategia</th><th>Manos</th><th>% manos</th><th>Total bb</th><th>bb/100</th></tr></thead><tbody>'+bs.map(([k,[h,t]])=>`<tr><td>${k}</td><td>${h.toLocaleString('es-ES')}</td><td>${Math.round(h/n*100)}%</td><td class="${cls_(t)}">${nf(t,0)}</td><td class="${cls_(t)}">${nf(t/h*100)}</td></tr>`).join('')+'</tbody>';
+  drawChart();
+}
+const svg=$('chart');
+function drawChart(){
+  const S=lastSess;if(!S)return;const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const narrow=W<520,m={l:46,r:narrow?92:132,t:14,b:30},iw=W-m.l-m.r,ih=H-m.t-m.b;
+  let lo=0,hi=0;S.ser.forEach(s=>s.forEach(p=>{lo=Math.min(lo,p[1]);hi=Math.max(hi,p[1])}));
+  const pad=(hi-lo)*0.06||10;lo-=pad;hi+=pad;
+  const X=v=>m.l+v/Math.max(1,S.played)*iw,Y=v=>m.t+(hi-v)/(hi-lo)*ih;
+  const raw=(hi-lo)/5,mag=10**Math.floor(Math.log10(raw)),stp=[1,2,5,10].map(k=>k*mag).find(k=>k>=raw);
+  let g='';
+  for(let v=Math.ceil(lo/stp)*stp;v<=hi;v+=stp){g+=`<line x1="${m.l}" x2="${m.l+iw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v===0?'stroke-width="2" stroke="var(--mute)"':''}/><text x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${Math.round(v).toLocaleString('es-ES')}</text>`}
+  const xt=narrow?[0,S.played]:[0,S.played/2,S.played];
+  xt.forEach((v,i)=>g+=`<text x="${X(v)}" y="${H-8}" text-anchor="${i===0?'start':i===xt.length-1?'end':'middle'}">${Math.round(v).toLocaleString('es-ES')}${i===xt.length-1?' manos':''}</text>`);
+  const lab=[];
+  S.ser.forEach((s,j)=>{if(j===0)return;g+=`<polyline fill="none" stroke="var(--mute)" stroke-opacity=".55" stroke-width="1.5" points="${s.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;lab.push([j,s[s.length-1][1]])});
+  const s0=S.ser[0];g+=`<polyline fill="none" stroke="var(--red)" stroke-width="3" stroke-linejoin="round" points="${s0.map(p=>X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join(' ')}"/>`;
+  S.stops.forEach(p=>g+=`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4.5" fill="var(--red)" stroke="var(--bg)" stroke-width="1.5"><title>Día ${p[2]}: límite alcanzado</title></circle>`);
+  lab.push([0,s0[s0.length-1][1]]);
+  const L=lab.map(([j,v])=>({j,y:Y(v),v})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<L.length;i++)if(L[i].y-L[i-1].y<16)L[i].y=L[i-1].y+16;
+  const over=L[L.length-1].y-(H-m.b);if(over>0)L.forEach(l=>l.y-=over);
+  L.forEach(l=>{const nm=S.T.players[l.j].name,short=narrow?nm.split(' ')[0]:nm;
+    g+=`<text x="${m.l+iw+8}" y="${l.y+4}" style="fill:${l.j===0?'var(--red)':'var(--mute)'};font-weight:${l.j===0?700:400}">${short} ${nf(l.v,0)}</text>`});
+  svg.innerHTML=g;
+}
+const ro=new ResizeObserver(drawChart);ro.observe(svg);
+
+// ----- Ajustes -----
+const SL=[['tight','Amplitud de rangos preflop',0.6,1.6,0.05,v=>'x'+v.toFixed(2),'Multiplica los rangos de apertura y defensa. Menos de 1 es más tight.'],
+  ['aggr','Agresividad',0,1,0.05,v=>Math.round(v*100)+'%','Frecuencia de subir con manos fuertes y de hacer c-bet.'],
+  ['bluff','Frecuencia de farol',0,0.4,0.01,v=>Math.round(v*100)+'%','Probabilidad de farolear o semifarolear cuando la situación lo permite.'],
+  ['size','Tamaño de apuesta',0.33,1.2,0.01,v=>Math.round(v*100)+'%','Apuesta por valor como porcentaje del bote.'],
+  ['exploit','Desvío explotativo',0,1,0.05,v=>Math.round(v*100)+'%','Cuánto se aparta del solver cuando detecta un fallo del rival. 0% es GTO puro.'],
+  ['iters','Precisión Monte Carlo',100,800,50,v=>v+'','Simulaciones por decisión. Más es más preciso y más lento.']];
+function buildSliders(){
+  $('sliders').innerHTML=SL.map(([k,l,a,b,s])=>`<div class="sl"><label for="p_${k}">${l}</label><output id="o_${k}"></output><input type="range" id="p_${k}" min="${a}" max="${b}" step="${s}" value="${P[k]}"><span>${SL.find(x=>x[0]===k)[6]}</span></div>`).join('');
+  SL.forEach(([k,,,,,f])=>{const i=$('p_'+k),o=$('o_'+k);o.textContent=f(+i.value);i.oninput=()=>{P[k]=+i.value;o.textContent=f(P[k]);save()}});
+  $('pModel').checked=P.model;$('pSolver').checked=P.solver;
+}
+$('pModel').onchange=e=>{P.model=e.target.checked;save()};
+$('pSolver').onchange=e=>{P.solver=e.target.checked;save()};
+$('bReset').onclick=()=>{Object.assign(P,DEF);buildSliders();save()};
+
+// ----- Optimizador -----
+let bestP=null;
+function optimize(){
+  if(busy)return;lock(true);
+  const H=Math.max(200,+$('oH').value|0),K=Math.max(2,Math.min(30,+$('oN').value|0)),seed=(+$('seed').value|0)+777,R=mulberry(seed);
+  const cl=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const C=[{...P,tag:'Tus ajustes actuales'}];
+  for(let k=1;k<K;k++)C.push({...P,tight:+cl(P.tight+(R()-0.5)*0.6,0.6,1.6).toFixed(2),aggr:+cl(P.aggr+(R()-0.5)*0.6,0,1).toFixed(2),bluff:+cl(P.bluff+(R()-0.5)*0.16,0,0.4).toFixed(2),size:+cl(P.size+(R()-0.5)*0.5,0.33,1.2).toFixed(2),exploit:+cl(P.exploit+(R()-0.5)*0.8,0,1).toFixed(2),tag:'Variante '+k});
+  const res=C.map(()=>({sum:0,sq:0,o:new Float64Array(H)}));let T=null;
+  runChunks(K*H,i=>{
+    const c=Math.floor(i/H),h=i%H;
+    if(h===0)T={players:mkPlayers(C[c]),seed};
+    const a=playHand(T,h,false).net[0]/BB;res[c].sum+=a;res[c].sq+=a*a;res[c].o[h]=a;
+  },f=>$('pg2').style.width=f*100+'%',()=>{
+    const out=C.map((p,i)=>{const m=res[i].sum/H,sd=Math.sqrt(Math.max(0,res[i].sq/H-m*m));let ds=0,dq=0;for(let h=0;h<H;h++){const x=res[i].o[h]-res[0].o[h];ds+=x;dq+=x*x}const dm=ds/H;return{p,b:m*100,ci:1.96*sd/Math.sqrt(H)*100,d:dm*100,dci:1.96*Math.sqrt(Math.max(0,dq/H-dm*dm))/Math.sqrt(H)*100}}).sort((a,b)=>b.b-a.b);
+    const base=out.find(o=>o.p.tag==='Tus ajustes actuales');bestP=out[0].p;
+    $('opt').innerHTML='<thead><tr><th>Ajuste</th><th>Rangos</th><th>Agres.</th><th>Farol</th><th>Tamaño</th><th>Desvío</th><th>bb/100</th><th>vs actual</th></tr></thead><tbody>'+out.map((o,i)=>`<tr class="${i===0?'best':''} ${o.p.tag==='Tus ajustes actuales'?'me':''}"><td>${o.p.tag}</td><td>x${o.p.tight.toFixed(2)}</td><td>${Math.round(o.p.aggr*100)}%</td><td>${Math.round(o.p.bluff*100)}%</td><td>${Math.round(o.p.size*100)}%</td><td>${Math.round(o.p.exploit*100)}%</td><td class="${cls_(o.b)}">${nf(o.b)} <small>±${o.ci.toFixed(0)}</small></td><td>${o.p.tag==='Tus ajustes actuales'?'–':nf(o.d)+' <small>±'+o.dci.toFixed(1)+'</small>'}</td></tr>`).join('')+'</tbody>';
+    const g=out[0];
+    $('optNote').textContent=g===base?'Tus ajustes actuales ya son los mejores de esta tanda.':`La mejor variante mejora ${g.d.toFixed(1)} bb/100 frente a tus ajustes, con un margen de ±${g.dci.toFixed(1)} (diferencia mano a mano con las mismas cartas). ${g.d>g.dci?'Es una mejora clara.':'La mejora cabe dentro del margen: puede ser suerte. Repite con más manos antes de fiarte.'}`;
+    $('bApply').disabled=out[0]===base;lock(false);
+  });
+}
+$('bOpt').onclick=optimize;
+$('bApply').onclick=()=>{if(!bestP)return;for(const k of['tight','aggr','bluff','size','exploit'])P[k]=bestP[k];buildSliders();save();$('bApply').disabled=true;$('optNote').textContent='Variante aplicada. Simula una sesión para comprobarla con otras cartas.'};
+$('bRun').onclick=runSession;
+['nH','nD','lim','seed'].forEach(id=>$(id).onchange=save);
+
+function drawSolver(){
+  $('svIt').textContent=SOLVER.iters.toLocaleString('es-ES');
+  const col=(id,path,C)=>{$(id).innerHTML=SOLVER.nodes[path].avg.map((p,b)=>`<div title="Fuerza ${b+1}: ${p.map((x,i)=>ANAME(SOLVER.nodes[path].acts[i])+' '+Math.round(x*100)+'%').join(', ')}">${p.map((x,i)=>`<i style="height:${(x*100).toFixed(1)}%;background:${C[i]}"></i>`).join('')}</div>`).join('')};
+  col('sv1','',['#9aa59f','#efb1ab','#e0675e','#9b1c16']);col('sv2','b1',['#9aa59f','#3d7f5c','#c62d26']);
+}
+solve(2000);solvePre(1500);drawSolver();
+buildSliders();buildRivals();buildSeats();$('bAuto').textContent='Pausar';newHand();
+setTimeout(runSession,300);
+
+// ----- Reto heads-up -----
+const HK='mesa-bots-reto-v1';
+let hu={seed:(Math.random()*1e9)|0,hi:0,acts:[],idx:0,need:null,done:true,score:{h:0,sum:0,sq:0,log:[]},mode:'gto',st:[newStats(),newStats()]};
+try{const s=JSON.parse(localStorage.getItem(HK)||'null');if(s&&s.score){hu.score=s.score;hu.hi=s.hi|0;hu.mode=s.mode||'gto';if(s.seed)hu.seed=s.seed;if(s.st)hu.st=s.st}}catch(e){}
+const huSave=()=>{try{localStorage.setItem(HK,JSON.stringify({seed:hu.seed,score:hu.score,hi:hu.hi,mode:hu.mode,st:hu.st}))}catch(e){}};
+const human={decide(v){const a=hu.acts[hu.idx++];if(a)return a;throw{need:v}}};
+function huTable(){const bp={...P,solver:true,model:hu.mode==='exp',exploit:hu.mode==='exp'?0.6:0};
+  return{players:[{name:'Tú',bot:human,st:hu.st[0]},{name:'Bot',bot:smartBot(bp),st:hu.st[1]}],seed:hu.seed}}
+function huRun(){
+  const T=huTable(),bak=JSON.stringify(hu.st);hu.idx=0;T.keepEvs=true;
+  try{const r=playHand(T,hu.hi,true);hu.need=null;hu.done=true;huEnd(r,T)}
+  catch(e){if(!e||!e.need)throw e;const s=JSON.parse(bak);hu.st[0]=Object.assign(T.players[0].st,s[0]);hu.st[1]=Object.assign(T.players[1].st,s[1]);hu.need=e.need;huRender(T._evs,e.need,null)}
+}
+function huRender(evs,need,r){
+  const last=evs[evs.length-1],s=last.snap,show=last.show,btn=hu.hi%2;
+  $('huBoard').innerHTML=s.board.map(c=>cardH(c)).join('');$('huPot').textContent='Bote '+s.pot;
+  const you=$('huYou'),bot=$('huBot'),myHole=need?need.hole:r.hole[0];
+  you.querySelector('.cards').innerHTML=myHole.map(c=>cardH(c)).join('');
+  you.querySelector('span').textContent=s.pl[0].stack+(btn===0?'  (botón)':'');bot.querySelector('span').textContent=s.pl[1].stack+(btn===1?'  (botón)':'');
+  bot.querySelector('.cards').innerHTML=r&&show&&show[1]?r.hole[1].map(c=>cardH(c)).join(''):s.pl[1].folded?'':'<div class="cd bk"></div><div class="cd bk"></div>';
+  you.querySelector('.act').textContent=show&&show[0]?show[0]:s.pl[0].act;bot.querySelector('.act').textContent=show&&show[1]?show[1]:s.pl[1].act;
+  $('huBets').textContent=[s.pl[1].bet?'Bot: '+s.pl[1].bet:'',s.pl[0].bet?'Tú: '+s.pl[0].bet:''].filter(Boolean).join('   ');
+  const botEv=[...evs].reverse().find(e=>e.who===1);
+  $('huAct').style.display=need?'grid':'none';$('hDeal').style.display=need?'none':'inline-block';
+  if(need){
+    $('huMsg').textContent=(botEv?botEv.txt.replace(/^Bot/,'El bot')+'. ':'')+(need.toCall>0?`Te toca: pagar ${need.toCall} o subir.`:'Te toca.');
+    $('hC').textContent=need.toCall>0?`Pagar ${Math.min(need.toCall,need.stack)}`:'Pasar';
+    const mx=need.myBet+need.stack,mn=Math.min(need.minTo,mx),can=mx>need.cur;
+    ['hR','hRn'].forEach(id=>{const x=$(id);x.min=mn;x.max=mx;x.value=mn});
+    ['hR','hRn','hRb','hH','hP','hA'].forEach(id=>$(id).disabled=!can);
+    $('hRb').textContent=need.cur>0?'Subir a':'Apostar';
+  }
+}
+function huAct(a,to){if(!hu.need)return;hu.acts.push(to!=null?{a,to:Math.round(to)}:{a});huRun()}
+$('hF').onclick=()=>huAct(hu.need.toCall>0?'f':'k');
+$('hC').onclick=()=>huAct(hu.need.toCall>0?'c':'k');
+$('hR').oninput=()=>$('hRn').value=$('hR').value;
+$('hRn').oninput=()=>$('hR').value=$('hRn').value;
+$('hRb').onclick=()=>huAct('r',+$('hRn').value);
+const potTo=f=>{const v=hu.need,p=v.pot+v.toCall;return v.cur+p*f};
+$('hH').onclick=()=>huAct('r',Math.max(hu.need.minTo,potTo(0.5)));
+$('hP').onclick=()=>huAct('r',Math.max(hu.need.minTo,potTo(1)));
+$('hA').onclick=()=>huAct('r',hu.need.myBet+hu.need.stack);
+$('hDeal').onclick=()=>{hu.acts=[];hu.done=false;$('huLog').insertAdjacentHTML('afterbegin','<li><b>Mano '+(hu.score.h+1)+'</b></li>');huRun()};
+function huEnd(r,T){
+  const b=r.net[1]/BB;hu.score.h++;hu.score.sum+=b;hu.score.sq+=b*b;hu.hi++;
+  const desc=r.evs.filter(e=>e.who===1&&e.why).map(e=>e.txt+' ('+e.why+')');
+  hu.score.log.unshift({n:hu.score.h,b,txt:r.evs[r.evs.length-1].txt});hu.score.log=hu.score.log.slice(0,40);
+  huRender(r.evs,null,r);
+  $('huMsg').textContent=r.evs[r.evs.length-1].txt+` El bot ${b>=0?'gana':'pierde'} ${Math.abs(b).toLocaleString('es-ES')} bb.`;
+  const li=$('huLog').firstChild;if(li){li.innerHTML='';const t=document.createElement('b');t.textContent=`Mano ${hu.score.h}: bot ${nf(b)} bb`;li.appendChild(t);
+    desc.forEach(d=>{const s=document.createElement('div');s.className='note';s.textContent=d;li.appendChild(s)})}
+  huSave();huScore();
+}
+function huScore(){
+  const S=hu.score,n=S.h,m=n?S.sum/n:0,sd=n>1?Math.sqrt(Math.max(0,S.sq/n-m*m)):0,ci=n>1?1.96*sd/Math.sqrt(n)*100:0,b100=m*100;
+  $('huFigs').innerHTML=[[n.toLocaleString('es-ES'),'manos jugadas',''],[nf(S.sum,1),'bb del bot',cls_(S.sum)],[nf(b100),`bb/100 del bot (±${ci.toFixed(0)})`,cls_(b100)]].map(f=>`<div><span class="fig-n ${f[2]}">${f[0]}</span><small>${f[1]}</small></div>`).join('');
+  let v,note;
+  if(n<30){v=n?'Muy pocas manos para concluir nada':'Aún no hay manos jugadas';note='Con menos de 30 manos el resultado es casi todo suerte.'}
+  else if(b100-ci>0){v='El bot gana con un 95% de confianza';note=`Intervalo del 95%: ${nf(b100-ci)} a ${nf(b100+ci)} bb/100. El límite inferior ya está por encima de cero.`}
+  else if(b100+ci<0){v='La persona gana al bot con un 95% de confianza';note=`Intervalo del 95%: ${nf(b100-ci)} a ${nf(b100+ci)} bb/100.`}
+  else{const need=b100?Math.ceil((1.96*sd*100/Math.abs(b100))**2):0;v=`${b100>=0?'El bot va ganando':'La persona va ganando'}, pero aún puede ser suerte`;note=`Intervalo del 95%: ${nf(b100-ci)} a ${nf(b100+ci)} bb/100, que incluye el cero.${need?` A este ritmo harían falta unas ${need.toLocaleString('es-ES')} manos para que fuese significativo.`:''}`}
+  $('huVerdict').textContent=v;$('huVnote').textContent=note;
+  if(!$('huLog').children.length)S.log.slice(0,15).forEach(l=>{$('huLog').insertAdjacentHTML('beforeend','<li></li>');$('huLog').lastChild.textContent=`Mano ${l.n}: bot ${nf(l.b)} bb. ${l.txt}`});
+}
+$('huMode').value=hu.mode;$('huMode').onchange=e=>{hu.mode=e.target.value;huSave()};
+$('huReset').onclick=()=>{if($('huReset').dataset.c!=='1'){$('huReset').dataset.c='1';$('huReset').textContent='Pulsa otra vez para borrar';setTimeout(()=>{$('huReset').dataset.c='';$('huReset').textContent='Reiniciar marcador'},4000);return}
+  hu.score={h:0,sum:0,sq:0,log:[]};hu.st=[newStats(),newStats()];hu.hi=0;hu.seed=(Math.random()*1e9)|0;$('huLog').innerHTML='';$('huReset').dataset.c='';$('huReset').textContent='Reiniciar marcador';huSave();huScore()};
+$('huAct').style.display='none';
+huScore();
+}</script></body></html>
